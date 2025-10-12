@@ -2,6 +2,52 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { orderAPI, fileAPI } from '../api/api';
 
+// Karnataka administrative data structure
+const karnatakaData = {
+  'Bangalore Urban': {
+    'Bangalore North': {
+      'Hebbal': ['Yelahanka', 'Kogilu', 'Vidyaranyapura', 'Jakkur'],
+      'Dasarahalli': ['Hesaraghatta', 'Peenya', 'Jalahalli'],
+    },
+    'Bangalore South': {
+      'Anekal': ['Jigani', 'Sarjapur', 'Attibele'],
+      'Bangalore South': ['Bannerghatta', 'Gottigere', 'Hulimavu'],
+    },
+  },
+  'Bangalore Rural': {
+    'Devanahalli': {
+      'Devanahalli': ['Devanahalli Town', 'Anugondanahalli', 'Bettahalsur'],
+      'Hoskote': ['Hoskote', 'Sulibele', 'Jadigenahalli'],
+    },
+    'Doddaballapura': {
+      'Doddaballapura': ['Doddaballapura Town', 'Tubugere', 'Nandi'],
+    },
+  },
+  'Mysuru': {
+    'Mysuru': {
+      'Mysuru City': ['Chamundi Hill', 'Vijayanagar', 'Kuvempunagar'],
+      'K.R. Nagar': ['K.R. Nagar Town', 'Sinduvalli', 'Hadinaru'],
+    },
+    'Nanjangud': {
+      'Nanjangud': ['Nanjangud Town', 'Hullahalli', 'Vajamangala'],
+    },
+  },
+  'Mangaluru': {
+    'Mangaluru': {
+      'Mangaluru City': ['Kankanady', 'Surathkal', 'Ullal'],
+      'Bantwal': ['Bantwal Town', 'Vittal', 'Panemangalore'],
+    },
+  },
+  'Hubballi-Dharwad': {
+    'Hubballi': {
+      'Hubballi City': ['Unkal', 'Vidyanagar', 'Rayapur'],
+    },
+    'Dharwad': {
+      'Dharwad': ['Dharwad Town', 'Amminbhavi', 'Navalur'],
+    },
+  },
+};
+
 const CreateOrder = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -16,8 +62,25 @@ const CreateOrder = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Get available options based on selections
+  const districts = Object.keys(karnatakaData);
+  const taluks = formData.district ? Object.keys(karnatakaData[formData.district]) : [];
+  const hoblis = formData.district && formData.taluk ? Object.keys(karnatakaData[formData.district][formData.taluk]) : [];
+  const villages = formData.district && formData.taluk && formData.hobli ? karnatakaData[formData.district][formData.taluk][formData.hobli] : [];
+
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    
+    // Reset dependent fields when parent changes
+    if (name === 'district') {
+      setFormData({ ...formData, district: value, taluk: '', hobli: '', village: '' });
+    } else if (name === 'taluk') {
+      setFormData({ ...formData, taluk: value, hobli: '', village: '' });
+    } else if (name === 'hobli') {
+      setFormData({ ...formData, hobli: value, village: '' });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
   };
 
   const handleFileChange = (e) => {
