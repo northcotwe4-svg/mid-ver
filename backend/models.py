@@ -8,11 +8,9 @@ class User(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    email: EmailStr
+    mobile: str
     name: str
     role: Literal["surveyor", "cad_operator", "admin"]
-    password_hash: str
-    phone: Optional[str] = None
     skills: Optional[List[str]] = []  # For CAD operators
     rating: float = 0.0  # For CAD operators
     active_jobs: int = 0  # For CAD operators
@@ -20,16 +18,29 @@ class User(BaseModel):
 
 
 class UserCreate(BaseModel):
-    email: EmailStr
     name: str
-    password: str
+    mobile: str
     role: Literal["surveyor", "cad_operator", "admin"]
-    phone: Optional[str] = None
 
 
-class UserLogin(BaseModel):
-    email: EmailStr
-    password: str
+class OTPRequest(BaseModel):
+    mobile: str
+
+
+class OTPVerify(BaseModel):
+    mobile: str
+    otp: str
+
+
+class OTP(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    mobile: str
+    otp: str
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    expires_at: datetime
+    verified: bool = False
 
 
 class UserResponse(BaseModel):
