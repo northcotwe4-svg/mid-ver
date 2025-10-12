@@ -305,12 +305,12 @@ metadata:
 
 test_plan:
   current_focus:
-    - "User Authentication (Register/Login with JWT)"
-    - "Create Order Flow"
-    - "Manual Order Assignment (Admin assigns to CAD Operator)"
-    - "Order Status Management (Submit, Approve, Reject)"
+    - "Authentication UI (Login & Register pages)"
+    - "Surveyor Dashboard"
+    - "Admin Dashboard"
+    - "CAD Operator Dashboard"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "high_first"
 
 agent_communication:
