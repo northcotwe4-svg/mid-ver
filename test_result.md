@@ -101,3 +101,221 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  Build Phase 1 of Northcot CAD On-Demand platform - A survey sketch preparation service that connects surveyors with CAD operators.
+  Phase 1 includes core workflow: upload → manual assignment → delivery (NO AI features in Phase 1).
+  
+backend:
+  - task: "User Authentication (Register/Login with JWT)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/backend/auth.py, /app/backend/models.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented JWT-based authentication with register and login endpoints. Supports 3 roles: surveyor, cad_operator, admin. Password hashing with bcrypt."
+
+  - task: "Order Management (Create, List, View Orders)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/backend/models.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented CRUD operations for orders. Surveyors can create orders with land details. All roles can view orders based on permissions."
+
+  - task: "Manual Order Assignment (Admin assigns to CAD Operator)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Admin can manually assign orders to CAD operators. Updates operator active_jobs count."
+
+  - task: "File Upload (Reference Documents & CAD Drawings)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Surveyors can upload reference documents (PDF, images). CAD operators can upload drawings (PDF, DWG). Files stored in /app/backend/uploads."
+
+  - task: "Order Status Management (Submit, Approve, Reject)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "CAD operators can submit drawings. Admin can approve/reject orders. Status workflow: pending → assigned → in_progress → submitted → approved/rejected."
+
+  - task: "Dashboard Stats API"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Returns order statistics for dashboards: total orders, pending, in progress, completed, revenue."
+
+  - task: "CAD Operators List (Admin view)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Admin can fetch list of all CAD operators with their active jobs count and ratings."
+
+frontend:
+  - task: "Authentication UI (Login & Register pages)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Login.js, /app/frontend/src/pages/Register.js, /app/frontend/src/context/AuthContext.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Beautiful login and register pages with role selection. Auth context with JWT token management."
+
+  - task: "Surveyor Dashboard"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/SurveyorDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Dashboard showing orders list, stats (total, pending, in progress, completed). Create new order button."
+
+  - task: "Create Order Flow"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/CreateOrder.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Form to enter land details (district, taluk, hobli, village, survey number, applicant name) and upload reference documents."
+
+  - task: "Admin Dashboard"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/AdminDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "View all orders, assign to CAD operators, approve/reject submitted drawings. Shows stats including pending assignments."
+
+  - task: "CAD Operator Dashboard"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/OperatorDashboard.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "View assigned jobs, download reference documents, upload CAD drawings (PDF + DWG), submit for review."
+
+  - task: "Order Details Page"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/OrderDetails.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Detailed view of order with land details, reference documents download, CAD drawings download, admin notes, status."
+
+  - task: "Role-based Routing & Protected Routes"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "ProtectedRoute component ensures users can only access their role-specific pages. Auto-redirect to correct dashboard after login."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "User Authentication (Register/Login with JWT)"
+    - "Create Order Flow"
+    - "Manual Order Assignment (Admin assigns to CAD Operator)"
+    - "Order Status Management (Submit, Approve, Reject)"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Phase 1 MVP implementation complete. Built full-stack CAD on-demand platform with:
+      
+      Backend (FastAPI + MongoDB):
+      - JWT authentication with 3 roles (surveyor, cad_operator, admin)
+      - Complete order management CRUD
+      - File upload/download for reference docs and CAD drawings
+      - Manual assignment workflow
+      - Order status management (submit, approve, reject)
+      - Dashboard stats API
+      - Role-based access control
+      
+      Frontend (React + Tailwind):
+      - Beautiful auth pages (login/register)
+      - Role-based dashboards (Surveyor, Admin, CAD Operator)
+      - Create order with land details and file uploads
+      - Admin can assign orders to operators and approve/reject
+      - Operators can upload drawings and submit
+      - Order details page with file downloads
+      - Protected routes with auto-redirect
+      
+      Ready for comprehensive testing. All features implemented for Phase 1.
+      Test users can be created via register page with any role.
+      
+      Payment system is mock (no actual transactions, just status tracking).
