@@ -1,53 +1,124 @@
-import { useEffect } from "react";
+import React from 'react';
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider, useAuth } from './context/AuthContext';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Import pages
+import Login from './pages/Login';
+import Register from './pages/Register';
+import SurveyorDashboard from './pages/SurveyorDashboard';
+import AdminDashboard from './pages/AdminDashboard';
+import OperatorDashboard from './pages/OperatorDashboard';
+import CreateOrder from './pages/CreateOrder';
+import OrderDetails from './pages/OrderDetails';
 
+// Protected Route Component
+const ProtectedRoute = ({ children, requiredRole }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <p className="text-gray-600">Loading...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" />;
+  }
+
+  if (requiredRole && user.role !== requiredRole) {
+    // Redirect to correct dashboard based on role
+    if (user.role === 'admin') return <Navigate to="/admin" />;
+    if (user.role === 'cad_operator') return <Navigate to="/operator" />;
+    if (user.role === 'surveyor') return <Navigate to="/surveyor" />;
+  }
+
+  return children;
+};
+
+// Landing/Home page
 const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+  const { user } = useAuth();
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  if (user) {
+    if (user.role === 'admin') return <Navigate to="/admin" />;
+    if (user.role === 'cad_operator') return <Navigate to="/operator" />;
+    if (user.role === 'surveyor') return <Navigate to="/surveyor" />;
+  }
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
+  return <Navigate to="/login" />;
 };
 
 function App() {
   return (
-    <div className="App">
+    <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          {/* Surveyor Routes */}
+          <Route
+            path="/surveyor"
+            element={
+              <ProtectedRoute requiredRole="surveyor">
+                <SurveyorDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/surveyor/create-order"
+            element={
+              <ProtectedRoute requiredRole="surveyor">
+                <CreateOrder />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/surveyor/order/:orderId"
+            element={
+              <ProtectedRoute requiredRole="surveyor">
+                <OrderDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin Routes */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/order/:orderId"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <OrderDetails />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* CAD Operator Routes */}
+          <Route
+            path="/operator"
+            element={
+              <ProtectedRoute requiredRole="cad_operator">
+                <OperatorDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Catch all - redirect to home */}
+          <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>
-    </div>
+    </AuthProvider>
   );
 }
 
