@@ -127,56 +127,92 @@ const CreateOrder = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   District *
                 </label>
-                <input
-                  type="text"
+                <select
                   name="district"
                   value={formData.district}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
                   required
-                />
+                >
+                  <option value="">Select District</option>
+                  {districts.map((district) => (
+                    <option key={district} value={district}>
+                      {district}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Taluk *
                 </label>
-                <input
-                  type="text"
+                <select
                   name="taluk"
                   value={formData.taluk}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
-                />
+                  disabled={!formData.district}
+                >
+                  <option value="">Select Taluk</option>
+                  {taluks.map((taluk) => (
+                    <option key={taluk} value={taluk}>
+                      {taluk}
+                    </option>
+                  ))}
+                </select>
+                {!formData.district && (
+                  <p className="text-xs text-gray-500 mt-1">Select district first</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Hobli *
                 </label>
-                <input
-                  type="text"
+                <select
                   name="hobli"
                   value={formData.hobli}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
-                />
+                  disabled={!formData.taluk}
+                >
+                  <option value="">Select Hobli</option>
+                  {hoblis.map((hobli) => (
+                    <option key={hobli} value={hobli}>
+                      {hobli}
+                    </option>
+                  ))}
+                </select>
+                {!formData.taluk && (
+                  <p className="text-xs text-gray-500 mt-1">Select taluk first</p>
+                )}
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Village *
                 </label>
-                <input
-                  type="text"
+                <select
                   name="village"
                   value={formData.village}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
                   required
-                />
+                  disabled={!formData.hobli}
+                >
+                  <option value="">Select Village</option>
+                  {villages.map((village) => (
+                    <option key={village} value={village}>
+                      {village}
+                    </option>
+                  ))}
+                </select>
+                {!formData.hobli && (
+                  <p className="text-xs text-gray-500 mt-1">Select hobli first</p>
+                )}
               </div>
 
               <div>
@@ -188,6 +224,7 @@ const CreateOrder = () => {
                   name="survey_number"
                   value={formData.survey_number}
                   onChange={handleChange}
+                  placeholder="e.g., 123/A"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
@@ -202,6 +239,7 @@ const CreateOrder = () => {
                   name="applicant_name"
                   value={formData.applicant_name}
                   onChange={handleChange}
+                  placeholder="e.g., John Doe"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
