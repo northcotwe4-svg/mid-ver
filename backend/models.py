@@ -45,10 +45,9 @@ class OTP(BaseModel):
 
 class UserResponse(BaseModel):
     id: str
-    email: str
+    mobile: str
     name: str
     role: str
-    phone: Optional[str] = None
     skills: Optional[List[str]] = []
     rating: float = 0.0
     active_jobs: int = 0
