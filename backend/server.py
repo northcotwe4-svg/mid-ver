@@ -11,12 +11,12 @@ from datetime import datetime
 import shutil
 
 from models import (
-    User, UserCreate, UserLogin, UserResponse, Token,
+    User, UserCreate, OTPRequest, OTPVerify, OTP, UserResponse, Token,
     Order, OrderCreate, OrderUpdate, OrderResponse,
     FileUploadResponse, DashboardStats, LandDetails
 )
 from auth import (
-    get_password_hash, verify_password, create_access_token,
+    generate_otp, create_access_token,
     get_current_user, require_role
 )
 
