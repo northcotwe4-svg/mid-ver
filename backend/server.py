@@ -41,24 +41,22 @@ api_router = APIRouter(prefix="/api")
 
 # ==================== AUTH ROUTES ====================
 
-@api_router.post("/auth/register", response_model=Token)
+@api_router.post("/auth/register", response_model=UserResponse)
 async def register(user_data: UserCreate):
-    """Register a new user"""
+    """Register a new user with mobile number"""
     # Check if user already exists
-    existing_user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    existing_user = await db.users.find_one({"mobile": user_data.mobile}, {"_id": 0})
     if existing_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered"
+            detail="Mobile number already registered"
         )
     
     # Create new user
     user = User(
-        email=user_data.email,
+        mobile=user_data.mobile,
         name=user_data.name,
-        role=user_data.role,
-        password_hash=get_password_hash(user_data.password),
-        phone=user_data.phone
+        role=user_data.role
     )
     
     # Save to database
@@ -66,36 +64,86 @@ async def register(user_data: UserCreate):
     user_dict['created_at'] = user_dict['created_at'].isoformat()
     await db.users.insert_one(user_dict)
     
-    # Create access token
-    access_token = create_access_token(
-        data={"sub": user.id, "email": user.email, "role": user.role}
+    user_response = UserResponse(**user.model_dump())
+    return user_response
+
+
+@api_router.post("/auth/send-otp")
+async def send_otp(otp_request: OTPRequest):
+    """Send OTP to mobile number"""
+    # Check if user exists
+    user = await db.users.find_one({"mobile": otp_request.mobile}, {"_id": 0})
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Mobile number not registered. Please register first."
+        )
+    
+    # Generate OTP
+    otp_code = generate_otp()
+    
+    # Store OTP in database
+    otp = OTP(
+        mobile=otp_request.mobile,
+        otp=otp_code,
+        expires_at=datetime.utcnow() + timedelta(minutes=5)  # OTP valid for 5 minutes
     )
     
-    user_response = UserResponse(**user.model_dump())
-    return Token(access_token=access_token, token_type="bearer", user=user_response)
+    otp_dict = otp.model_dump()
+    otp_dict['created_at'] = otp_dict['created_at'].isoformat()
+    otp_dict['expires_at'] = otp_dict['expires_at'].isoformat()
+    
+    # Delete any previous OTPs for this mobile
+    await db.otps.delete_many({"mobile": otp_request.mobile})
+    
+    # Insert new OTP
+    await db.otps.insert_one(otp_dict)
+    
+    # In production, send OTP via SMS (Twilio, etc.)
+    # For MVP/testing, we'll return it in response
+    return {
+        "message": "OTP sent successfully",
+        "otp": otp_code,  # Remove this in production!
+        "expires_in": "5 minutes",
+        "mobile": otp_request.mobile
+    }
 
 
-@api_router.post("/auth/login", response_model=Token)
-async def login(credentials: UserLogin):
-    """Login user"""
-    # Find user
-    user_dict = await db.users.find_one({"email": credentials.email}, {"_id": 0})
-    if not user_dict:
+@api_router.post("/auth/verify-otp", response_model=Token)
+async def verify_otp(otp_verify: OTPVerify):
+    """Verify OTP and login"""
+    # Find OTP
+    otp_doc = await db.otps.find_one(
+        {"mobile": otp_verify.mobile, "otp": otp_verify.otp, "verified": False},
+        {"_id": 0}
+    )
+    
+    if not otp_doc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password"
+            detail="Invalid OTP"
         )
     
-    # Verify password
-    if not verify_password(credentials.password, user_dict["password_hash"]):
+    # Check if OTP is expired
+    expires_at = datetime.fromisoformat(otp_doc['expires_at'])
+    if datetime.utcnow() > expires_at:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password"
+            detail="OTP has expired. Please request a new one."
         )
+    
+    # Mark OTP as verified
+    await db.otps.update_one(
+        {"mobile": otp_verify.mobile, "otp": otp_verify.otp},
+        {"$set": {"verified": True}}
+    )
+    
+    # Get user
+    user_dict = await db.users.find_one({"mobile": otp_verify.mobile}, {"_id": 0})
     
     # Create access token
     access_token = create_access_token(
-        data={"sub": user_dict["id"], "email": user_dict["email"], "role": user_dict["role"]}
+        data={"sub": user_dict["id"], "mobile": user_dict["mobile"], "role": user_dict["role"]}
     )
     
     user_response = UserResponse(**user_dict)
