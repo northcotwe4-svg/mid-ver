@@ -141,7 +141,7 @@ Webhooks provide real-time payment status updates:
 
 1. **Get Your Webhook URL**
    - Format: `https://your-domain.com/api/webhooks/razorpay`
-   - Example: `https://landmap-portal-1.preview.emergentagent.com/api/webhooks/razorpay`
+   - Example: `https://northcot-pay.preview.emergentagent.com/api/webhooks/razorpay`
 
 2. **Configure in Razorpay Dashboard**
    - Go to **Settings** → **Webhooks**
