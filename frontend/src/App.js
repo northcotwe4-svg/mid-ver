@@ -141,6 +141,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/operator/profile"
+            element={
+              <ProtectedRoute requiredRole="cad_operator">
+                <OperatorProfile />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Catch all - redirect to home */}
           <Route path="*" element={<Navigate to="/" />} />
