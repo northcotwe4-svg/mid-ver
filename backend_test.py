@@ -883,49 +883,61 @@ class BackendTester:
             )
     
     def run_all_tests(self):
-        """Run all backend tests in sequence"""
-        print("🚀 Starting Northcot CAD Backend Testing...")
-        print(f"🔗 Testing against: {BACKEND_URL}")
-        print("=" * 60)
+        """Run all backend tests in sequence according to review requirements"""
+        print("🚀 COMPREHENSIVE PHASE 1 ERROR CHECKING & AUTO-LOGIN TESTING")
+        print("🏢 Northcot CAD Platform Backend Testing")
+        print(f"🔗 Backend URL: {BACKEND_URL}")
+        print("=" * 80)
         
         # Create test files
         self.create_test_files()
         
         try:
-            # 1. Authentication Flow
-            print("\n📋 1. AUTHENTICATION FLOW")
+            # 1. Authentication Testing (CRITICAL)
+            print("\n📋 1. AUTHENTICATION TESTING (CRITICAL)")
+            print("Test A: Register 3 New Users")
             self.test_user_registration()
-            self.test_user_login()
+            
+            print("\nTest B: Auto-Login Flow for Each User")
+            self.test_send_otp()
+            self.test_verify_otp_and_login()
             self.test_auth_me()
             
-            # 2. Surveyor Workflow
-            print("\n📋 2. SURVEYOR WORKFLOW")
+            print("\nTest C: Error Cases")
+            self.test_error_cases()
+            
+            # 2. Complete Workflow Testing
+            print("\n📋 2. COMPLETE WORKFLOW TESTING")
+            print("Surveyor Flow:")
             self.test_create_order()
             self.test_upload_reference_document()
             self.test_list_orders()
             
-            # 3. Admin Workflow
-            print("\n📋 3. ADMIN WORKFLOW")
+            print("\nAdmin Flow:")
             self.test_get_cad_operators()
             self.test_assign_order()
             
-            # 4. CAD Operator Workflow
-            print("\n📋 4. CAD OPERATOR WORKFLOW")
+            print("\nCAD Operator Flow:")
             self.test_upload_cad_drawings()
             self.test_submit_drawing()
             
-            # 5. Admin Review Workflow
-            print("\n📋 5. ADMIN REVIEW WORKFLOW")
+            print("\nAdmin Approval:")
             self.test_approve_order()
+            
+            print("\nAdmin Rejection Test:")
             self.test_reject_workflow()
             
-            # 6. Dashboard & Stats
-            print("\n📋 6. DASHBOARD & STATS")
+            # 3. Dashboard Stats Testing
+            print("\n📋 3. DASHBOARD STATS TESTING")
             self.test_dashboard_stats()
             
-            # 7. File Download
-            print("\n📋 7. FILE DOWNLOAD")
+            # 4. File Download Testing
+            print("\n📋 4. FILE DOWNLOAD TESTING")
             self.test_file_download()
+            
+            # 5. Edge Cases
+            print("\n📋 5. EDGE CASES TESTING")
+            self.test_edge_cases()
             
         finally:
             # Cleanup
