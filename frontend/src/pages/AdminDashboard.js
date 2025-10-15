@@ -351,7 +351,7 @@ const AdminDashboard = () => {
       {/* Assignment Modal */}
       {assignModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in">
-          <div className="bg-gradient-to-br from-gray-900 to-blue-900 rounded-3xl p-8 max-w-md w-full mx-4 border border-yellow-500/30 shadow-2xl animate-scale-up">
+          <div className="bg-gradient-to-br from-slate-900 to-blue-950 rounded-3xl p-8 max-w-md w-full mx-4 border-2 border-yellow-500/30 shadow-2xl shadow-yellow-500/20 animate-scale-up">
             <h2 className="text-2xl font-bold text-white mb-2">Assign CAD Operator</h2>
             <p className="text-gray-400 text-sm mb-6">
               {assignModal.land_details.village}, Survey No: {assignModal.land_details.survey_number}
@@ -362,9 +362,9 @@ const AdminDashboard = () => {
               onChange={(e) => setSelectedOperator(e.target.value)}
               className="w-full px-4 py-3 bg-white/10 border-2 border-white/20 rounded-xl text-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/50 mb-6 transition-all duration-300"
             >
-              <option value="" className="bg-gray-900">Select CAD Operator</option>
+              <option value="" className="bg-slate-900">Select CAD Operator</option>
               {operators.map((op) => (
-                <option key={op.id} value={op.id} className="bg-gray-900">
+                <option key={op.id} value={op.id} className="bg-slate-900">
                   {op.name} (Active: {op.active_jobs}, Rating: {op.rating})
                 </option>
               ))}
@@ -373,7 +373,7 @@ const AdminDashboard = () => {
             <div className="flex gap-3">
               <button
                 onClick={() => handleAssign(assignModal.id)}
-                className="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-600 text-gray-900 px-6 py-3 rounded-xl hover:from-yellow-500 hover:to-yellow-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-yellow-500/50 transform hover:scale-105"
+                className="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-600 text-slate-900 px-6 py-3 rounded-xl hover:from-yellow-500 hover:to-yellow-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-yellow-500/50 transform hover:scale-105"
               >
                 ✓ Assign
               </button>
@@ -392,7 +392,7 @@ const AdminDashboard = () => {
       )}
 
       {/* Footer */}
-      <footer className="bg-gradient-to-r from-gray-900/95 via-blue-900/95 to-gray-900/95 backdrop-blur-xl border-t border-yellow-500/20 mt-12">
+      <footer className="bg-gradient-to-r from-slate-900/95 via-blue-950/95 to-slate-900/95 backdrop-blur-xl border-t border-yellow-500/20 mt-12 shadow-lg">
         <div className="max-w-7xl mx-auto px-6 py-4 text-center">
           <p className="text-gray-400 text-sm">
             <span className="text-yellow-400 font-semibold">North-Cot</span> | Secure • Fast • Reliable
