@@ -20,6 +20,10 @@ from auth import (
     generate_otp, create_access_token,
     get_current_user, require_role
 )
+from payment_service import (
+    create_razorpay_order, verify_payment_signature,
+    generate_invoice_pdf, generate_invoice_number
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
