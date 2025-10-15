@@ -149,15 +149,31 @@ const OrderDetails = () => {
               <h2 className="text-lg font-semibold text-gray-900 mb-3">CAD Drawings</h2>
               <div className="space-y-2">
                 {order.cad_drawings.map((drawing, index) => (
-                  <a
+                  <div
                     key={index}
-                    href={fileAPI.downloadFile(drawing)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block bg-green-50 text-green-700 px-4 py-2 rounded-lg hover:bg-green-100 transition-colors"
+                    className="flex items-center justify-between bg-green-50 px-4 py-3 rounded-lg hover:bg-green-100 transition-colors"
                   >
-                    📐 {drawing.split('_').pop()}
-                  </a>
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl">📐</span>
+                      <span className="text-green-700 font-medium">
+                        {drawing.split('_').pop()}
+                      </span>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => window.open(fileAPI.downloadFile(drawing), '_blank')}
+                        className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                      >
+                        View
+                      </button>
+                      <button
+                        onClick={() => handleDownload(drawing)}
+                        className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm"
+                      >
+                        Download
+                      </button>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
