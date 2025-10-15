@@ -97,6 +97,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/surveyor/profile"
+            element={
+              <ProtectedRoute requiredRole="surveyor">
+                <SurveyorProfile />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Admin Routes */}
           <Route
