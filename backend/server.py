@@ -479,7 +479,14 @@ async def download_file(file_path: str, current_user: dict = Depends(get_current
     if not full_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
     
-    return FileResponse(full_path)
+    return FileResponse(
+        full_path,
+        media_type='application/octet-stream',
+        headers={
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Credentials': 'true',
+        }
+    )
 
 
 # ==================== DASHBOARD ROUTES ====================
