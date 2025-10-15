@@ -67,6 +67,40 @@ const OperatorProfile = () => {
     setTimeout(() => setShowToast(false), 3000);
   };
 
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setUploadingPhoto(true);
+      
+      setTimeout(() => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setProfilePhoto(reader.result);
+          setUploadingPhoto(false);
+          setShowConfetti(true);
+          showSuccessToast('✨ Profile photo updated successfully!');
+          setTimeout(() => setShowConfetti(false), 3000);
+        };
+        reader.readAsDataURL(file);
+      }, 1500);
+    }
+  };
+
+  const calculateProfileCompletion = () => {
+    const fields = [
+      profileData.name,
+      profileData.email,
+      profileData.phone,
+      profileData.specialization,
+      profileData.experience,
+      profilePhoto
+    ];
+    const filledFields = fields.filter(field => field && field.trim() !== '').length;
+    return Math.round((filledFields / fields.length) * 100);
+  };
+
+  const profileCompletion = calculateProfileCompletion();
+
   const handleLogout = () => {
     logout();
     navigate('/login');
