@@ -535,7 +535,7 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
 @api_router.post("/payments/create-order", response_model=PaymentOrderResponse)
 async def create_payment_order(
     payment_data: PaymentOrderCreate,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Create a Razorpay order for payment"""
     try:
