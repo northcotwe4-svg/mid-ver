@@ -107,6 +107,22 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/surveyor/payment/:orderId"
+            element={
+              <ProtectedRoute requiredRole="surveyor">
+                <PaymentPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/surveyor/invoice/:orderId"
+            element={
+              <ProtectedRoute requiredRole="surveyor">
+                <InvoicePage />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Admin Routes */}
           <Route
