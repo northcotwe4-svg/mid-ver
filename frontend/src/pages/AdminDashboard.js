@@ -129,7 +129,7 @@ const AdminDashboard = () => {
               <div className="relative group">
                 <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-xl blur-md group-hover:blur-lg transition-all duration-300"></div>
                 <div className="relative bg-gradient-to-br from-yellow-400 to-yellow-600 p-2 rounded-xl shadow-lg">
-                  <img src="/logo.jpg" alt="North-Cot" className="h-10 w-auto" />
+                  <img src="/images/logo.jpg" alt="North-Cot" className="h-10 w-auto" />
                 </div>
               </div>
               <div>
