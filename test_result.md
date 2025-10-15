@@ -316,10 +316,10 @@ test_plan:
 agent_communication:
   - agent: "main"
     message: |
-      Phase 1 MVP implementation complete. Built full-stack CAD on-demand platform with:
+      Phase 1 MVP implementation complete with Northcot branding. Built full-stack CAD on-demand platform with:
       
       Backend (FastAPI + MongoDB):
-      - JWT authentication with 3 roles (surveyor, cad_operator, admin)
+      - Mobile + OTP authentication with 3 roles (surveyor, cad_operator, admin)
       - Complete order management CRUD
       - File upload/download for reference docs and CAD drawings
       - Manual assignment workflow
@@ -328,18 +328,24 @@ agent_communication:
       - Role-based access control
       
       Frontend (React + Tailwind):
-      - Beautiful auth pages (login/register)
+      - Beautiful auth pages with OTP flow
       - Role-based dashboards (Surveyor, Admin, CAD Operator)
-      - Create order with land details and file uploads
+      - Create order with cascading dropdowns and file uploads
       - Admin can assign orders to operators and approve/reject
       - Operators can upload drawings and submit
       - Order details page with file downloads
       - Protected routes with auto-redirect
-      
-      Ready for comprehensive testing. All features implemented for Phase 1.
-      Test users can be created via register page with any role.
+      - Northcot logo branding throughout
       
       Payment system is mock (no actual transactions, just status tracking).
+      
+      **REQUESTING COMPREHENSIVE TESTING:**
+      - Test all 3 user roles (register + login)
+      - Test complete workflow for each role
+      - Check all CRUD operations
+      - Verify file upload/download
+      - Test dashboard stats
+      - Find any errors or bugs
   
   - agent: "testing"
     message: |
