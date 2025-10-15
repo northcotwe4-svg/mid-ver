@@ -342,6 +342,144 @@ const SurveyorProfile = () => {
           animation: slide-up 0.5s ease-out forwards;
           opacity: 0;
         }
+        @keyframes spin-slow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+          animation: spin-slow 2s linear infinite;
+        }
+        @keyframes glow-pulse {
+          0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
+          50% { box-shadow: 0 0 40px rgba(251, 191, 36, 1), 0 0 60px rgba(251, 191, 36, 0.8); }
+        }
+        .animate-glow-pulse {
+          animation: glow-pulse 2s ease-in-out infinite;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+// Profile Photo with Progress Ring Component
+const ProfilePhotoWithProgress = ({ initial, photo, progress, uploading, onUpload }) => {
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (progress / 100) * circumference;
+
+  return (
+    <div className="relative group">
+      {/* Progress Ring */}
+      <svg className="absolute -inset-2 w-28 h-28 -rotate-90" viewBox="0 0 100 100">
+        {/* Background circle */}
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          stroke="rgba(255,255,255,0.1)"
+          strokeWidth="4"
+          fill="none"
+        />
+        {/* Progress circle */}
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          stroke="url(#progressGradient)"
+          strokeWidth="4"
+          fill="none"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          className="transition-all duration-1000"
+        />
+        <defs>
+          <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="100%" stopColor="#f59e0b" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      {/* Glow effect */}
+      <div className={`absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-full blur-lg transition-all duration-300 ${
+        uploading ? 'animate-glow-pulse opacity-70' : 'opacity-0 group-hover:opacity-40'
+      }`}></div>
+
+      {/* Photo/Initial */}
+      <div className={`relative w-24 h-24 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-full flex items-center justify-center shadow-xl overflow-hidden ${
+        uploading ? 'animate-pulse' : ''
+      }`}>
+        {uploading ? (
+          <div className="text-white text-4xl animate-spin-slow">⏳</div>
+        ) : photo ? (
+          <img src={photo} alt="Profile" className="w-full h-full object-cover" />
+        ) : (
+          <span className="text-4xl font-bold text-slate-900">{initial}</span>
+        )}
+      </div>
+
+      {/* Upload Button */}
+      <label className="absolute bottom-0 right-0 bg-blue-500 text-white rounded-full p-2 shadow-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-110 cursor-pointer">
+        <input
+          type="file"
+          accept="image/*"
+          onChange={onUpload}
+          className="hidden"
+          disabled={uploading}
+        />
+        <span className="text-lg">📷</span>
+      </label>
+
+      {/* Completion Badge */}
+      {progress === 100 && (
+        <div className="absolute -top-2 -right-2 bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center shadow-lg animate-bounce">
+          <span className="text-lg">✓</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Confetti Effect Component
+const ConfettiEffect = () => {
+  const confetti = Array.from({ length: 50 }, (_, i) => ({
+    id: i,
+    left: Math.random() * 100,
+    delay: Math.random() * 0.5,
+    duration: 2 + Math.random() * 1,
+    color: ['#fbbf24', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'][Math.floor(Math.random() * 5)]
+  }));
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+      {confetti.map((piece) => (
+        <div
+          key={piece.id}
+          className="absolute w-2 h-2 rounded-full animate-confetti"
+          style={{
+            left: `${piece.left}%`,
+            top: '-20px',
+            backgroundColor: piece.color,
+            animationDelay: `${piece.delay}s`,
+            animationDuration: `${piece.duration}s`
+          }}
+        />
+      ))}
+      <style jsx>{`
+        @keyframes confetti {
+          0% {
+            transform: translateY(0) rotate(0deg);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(100vh) rotate(720deg);
+            opacity: 0;
+          }
+        }
+        .animate-confetti {
+          animation: confetti linear forwards;
+        }
       `}</style>
     </div>
   );
