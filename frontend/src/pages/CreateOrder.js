@@ -656,8 +656,6 @@ const CreateOrder = () => {
   // Get available options based on selections
   const districts = Object.keys(karnatakaData);
   const taluks = formData.district ? Object.keys(karnatakaData[formData.district]) : [];
-  const hoblis = formData.district && formData.taluk ? Object.keys(karnatakaData[formData.district][formData.taluk]) : [];
-  const villages = formData.district && formData.taluk && formData.hobli ? karnatakaData[formData.district][formData.taluk][formData.hobli] : [];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -667,8 +665,6 @@ const CreateOrder = () => {
       setFormData({ ...formData, district: value, taluk: '', hobli: '', village: '' });
     } else if (name === 'taluk') {
       setFormData({ ...formData, taluk: value, hobli: '', village: '' });
-    } else if (name === 'hobli') {
-      setFormData({ ...formData, hobli: value, village: '' });
     } else {
       setFormData({ ...formData, [name]: value });
     }
