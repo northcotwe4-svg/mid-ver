@@ -583,8 +583,7 @@ class BackendTester:
                 "taluk": "South",
                 "hobli": "Chamundi",
                 "village": "Srirangapatna", 
-                "survey_number": "789/C",
-                "applicant_name": "Rejection Test User"
+                "survey_number": "789/C"
             }
         }
         
