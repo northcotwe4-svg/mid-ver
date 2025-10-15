@@ -101,13 +101,62 @@ const CreateOrder = () => {
   const orderCost = 500;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 py-8">
-      {/* Background Pattern */}
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 py-8 relative overflow-hidden">
+      {/* Grid Background Pattern */}
       <div className="fixed inset-0 opacity-5 pointer-events-none">
         <div className="absolute inset-0" style={{
           backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.15) 1px, transparent 0)',
           backgroundSize: '40px 40px'
         }}></div>
+      </div>
+
+      {/* Compass Watermark */}
+      <div className="fixed inset-0 flex items-center justify-center pointer-events-none opacity-[0.02]">
+        <svg width="600" height="600" viewBox="0 0 200 200" className="animate-slow-spin">
+          {/* Outer Circle */}
+          <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-yellow-400"/>
+          <circle cx="100" cy="100" r="85" fill="none" stroke="currentColor" strokeWidth="0.3" className="text-yellow-400"/>
+          
+          {/* Cardinal Directions */}
+          <line x1="100" y1="10" x2="100" y2="30" stroke="currentColor" strokeWidth="1" className="text-yellow-400"/>
+          <line x1="100" y1="170" x2="100" y2="190" stroke="currentColor" strokeWidth="1" className="text-yellow-400"/>
+          <line x1="10" y1="100" x2="30" y2="100" stroke="currentColor" strokeWidth="1" className="text-yellow-400"/>
+          <line x1="170" y1="100" x2="190" y2="100" stroke="currentColor" strokeWidth="1" className="text-yellow-400"/>
+          
+          {/* Diagonal Lines */}
+          <line x1="29" y1="29" x2="41" y2="41" stroke="currentColor" strokeWidth="0.5" className="text-yellow-400"/>
+          <line x1="159" y1="29" x2="171" y2="41" stroke="currentColor" strokeWidth="0.5" className="text-yellow-400"/>
+          <line x1="29" y1="171" x2="41" y2="159" stroke="currentColor" strokeWidth="0.5" className="text-yellow-400"/>
+          <line x1="159" y1="171" x2="171" y2="159" stroke="currentColor" strokeWidth="0.5" className="text-yellow-400"/>
+          
+          {/* Inner Star/Compass Rose */}
+          <polygon points="100,40 105,95 100,90 95,95" fill="currentColor" className="text-yellow-400"/>
+          <polygon points="100,160 95,105 100,110 105,105" fill="currentColor" className="text-yellow-400"/>
+          <polygon points="40,100 95,95 90,100 95,105" fill="currentColor" className="text-yellow-400"/>
+          <polygon points="160,100 105,105 110,100 105,95" fill="currentColor" className="text-yellow-400"/>
+          
+          {/* Center Circle */}
+          <circle cx="100" cy="100" r="8" fill="none" stroke="currentColor" strokeWidth="1" className="text-yellow-400"/>
+          <circle cx="100" cy="100" r="3" fill="currentColor" className="text-yellow-400"/>
+          
+          {/* Direction Letters */}
+          <text x="100" y="25" textAnchor="middle" fontSize="12" fill="currentColor" className="text-yellow-400 font-bold">N</text>
+          <text x="100" y="185" textAnchor="middle" fontSize="12" fill="currentColor" className="text-yellow-400 font-bold">S</text>
+          <text x="20" y="105" textAnchor="middle" fontSize="12" fill="currentColor" className="text-yellow-400 font-bold">W</text>
+          <text x="180" y="105" textAnchor="middle" fontSize="12" fill="currentColor" className="text-yellow-400 font-bold">E</text>
+        </svg>
+      </div>
+
+      {/* CAD Grid Lines (Subtle) */}
+      <div className="fixed inset-0 pointer-events-none opacity-[0.03]">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(212, 175, 55, 0.3)" strokeWidth="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
       </div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative">
