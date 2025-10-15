@@ -352,6 +352,18 @@ frontend:
         agent: "main"
         comment: "Updated PaymentPage.js with live Razorpay integration. Loads Razorpay SDK dynamically, creates payment order via backend, opens Razorpay checkout modal with proper branding (gold-navy theme), handles payment success/failure callbacks, verifies payment on backend, and automatically triggers invoice generation upon successful payment. Includes proper error handling and user feedback with modals."
 
+  - task: "Mobile-First Responsive Design (Login, Register, SurveyorDashboard, CreateOrder)"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Login.js, /app/frontend/src/pages/Register.js, /app/frontend/src/pages/SurveyorDashboard.js, /app/frontend/src/pages/CreateOrder.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Implemented mobile-first responsive design for Login, Register, SurveyorDashboard, and CreateOrder pages. All pages optimized for 360-430px mobile widths with gold-navy theme, glassmorphism, full-width CTAs (48-52px height), responsive typography, 2x2 stats grid on dashboard, bottom navigation bar with 5 items, two-step progressive Create Order form, and pull-to-refresh functionality. Tested on 360x800 and 414x896 viewports. Screenshots captured successfully."
+
   - task: "Invoice Page and Download"
     implemented: true
     working: "NA"
