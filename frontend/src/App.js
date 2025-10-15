@@ -15,6 +15,8 @@ import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import SurveyorReports from './pages/SurveyorReports';
 import SurveyorProfile from './pages/SurveyorProfile';
 import OperatorProfile from './pages/OperatorProfile';
+import PaymentPage from './pages/PaymentPage';
+import InvoicePage from './pages/InvoicePage';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, requiredRole }) => {
