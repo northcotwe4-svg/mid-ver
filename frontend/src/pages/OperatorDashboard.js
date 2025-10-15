@@ -196,7 +196,7 @@ const OperatorDashboard = () => {
                     <div className="flex gap-2">
                       {order.reference_documents.length > 0 && (
                         <button
-                          onClick={() => window.open(fileAPI.downloadFile(order.reference_documents[0]), '_blank')}
+                          onClick={() => handleDownloadReference(order.reference_documents[0])}
                           className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm"
                         >
                           Download References
