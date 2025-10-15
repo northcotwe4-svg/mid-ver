@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { orderAPI } from '../api/api';
+import { orderAPI, paymentAPI } from '../api/api';
 
 // Load Razorpay script
 const loadRazorpayScript = () => {
@@ -24,12 +24,20 @@ const PaymentPage = () => {
   const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [invoiceGenerated, setInvoiceGenerated] = useState(false);
+  const [invoiceId, setInvoiceId] = useState(null);
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
-  const [paymentData, setPaymentData] = useState(null);
 
   useEffect(() => {
     loadOrder();
+    // Load Razorpay script on component mount
+    loadRazorpayScript().then((loaded) => {
+      setRazorpayLoaded(loaded);
+      if (!loaded) {
+        console.error('Failed to load Razorpay SDK');
+      }
+    });
   }, [orderId]);
 
   const loadOrder = async () => {
@@ -38,31 +46,105 @@ const PaymentPage = () => {
       setOrder(response.data);
     } catch (error) {
       console.error('Error loading order:', error);
+      setErrorMessage('Failed to load order details');
     } finally {
       setLoading(false);
     }
   };
 
   const handlePayment = async () => {
-    setProcessing(true);
+    if (!razorpayLoaded) {
+      alert('Razorpay SDK not loaded. Please refresh the page and try again.');
+      return;
+    }
 
-    // Simulate payment processing
-    setTimeout(() => {
-      const success = Math.random() > 0.1; // 90% success rate for demo
-      
-      if (success) {
-        setShowSuccess(true);
-        setInvoiceGenerated(true);
-      } else {
+    setProcessing(true);
+    setShowError(false);
+    setErrorMessage('');
+
+    try {
+      // Step 1: Create Razorpay order on backend
+      const amountInPaise = Math.round(totalAmount * 100); // Convert to paise
+      const orderResponse = await paymentAPI.createOrder({
+        order_id: orderId,
+        amount: amountInPaise,
+        currency: 'INR'
+      });
+
+      const { razorpay_order_id, amount, currency } = orderResponse.data;
+
+      // Step 2: Open Razorpay checkout
+      const options = {
+        key: process.env.REACT_APP_RAZORPAY_KEY_ID,
+        amount: amount,
+        currency: currency,
+        name: 'Northcot CAD On-Demand',
+        description: `Payment for Order ${orderId.substring(0, 12).toUpperCase()}`,
+        image: '/images/logo.jpg',
+        order_id: razorpay_order_id,
+        handler: async function (response) {
+          // Step 3: Payment successful, verify on backend
+          try {
+            const verifyResponse = await paymentAPI.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              order_id: orderId
+            });
+
+            // Payment verified and invoice generated
+            setInvoiceId(verifyResponse.data.invoice_id);
+            setInvoiceGenerated(true);
+            setShowSuccess(true);
+            setProcessing(false);
+          } catch (verifyError) {
+            console.error('Payment verification failed:', verifyError);
+            setErrorMessage('Payment verification failed. Please contact support.');
+            setShowError(true);
+            setProcessing(false);
+          }
+        },
+        prefill: {
+          name: user?.name || '',
+          contact: user?.mobile || ''
+        },
+        notes: {
+          order_id: orderId,
+          surveyor_id: user?.id
+        },
+        theme: {
+          color: '#d4af37'  // Gold color matching our theme
+        },
+        modal: {
+          ondismiss: function() {
+            setProcessing(false);
+          }
+        }
+      };
+
+      const razorpayInstance = new window.Razorpay(options);
+      razorpayInstance.on('payment.failed', function (response) {
+        console.error('Payment failed:', response.error);
+        setErrorMessage(`Payment failed: ${response.error.description}`);
         setShowError(true);
-      }
+        setProcessing(false);
+      });
+      
+      razorpayInstance.open();
+
+    } catch (error) {
+      console.error('Error initiating payment:', error);
+      setErrorMessage(error.response?.data?.detail || 'Failed to initiate payment. Please try again.');
+      setShowError(true);
       setProcessing(false);
-    }, 3000);
+    }
   };
 
   const handleDownloadInvoice = () => {
-    // Navigate to invoice page
-    navigate(`/invoice/${orderId}`);
+    if (invoiceId) {
+      // Open invoice in new tab
+      window.open(paymentAPI.getInvoice(invoiceId), '_blank');
+    }
   };
 
   const baseCharge = 500;
