@@ -758,8 +758,7 @@ class BackendTester:
                         "taluk": "Test Taluk",
                         "hobli": "Test Hobli",
                         "village": "Test Village",
-                        "survey_number": "999/Z",
-                        "applicant_name": "Edge Case Test"
+                        "survey_number": "999/Z"
                     }
                 }
                 
