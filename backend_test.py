@@ -237,19 +237,19 @@ class BackendTester:
                 )
     
     def test_create_order(self):
-        """Test order creation by surveyor"""
+        """Surveyor Flow: Create order with land details"""
         if "surveyor" not in self.tokens:
             self.log_result("Create Order", False, "No surveyor token available")
             return
         
         order_data = {
             "land_details": {
-                "district": "Bangalore",
-                "taluk": "North",
+                "district": "Bangalore Urban",
+                "taluk": "Bangalore North",
                 "hobli": "Hebbal", 
                 "village": "Yelahanka",
-                "survey_number": "123/A",
-                "applicant_name": "John Doe"
+                "survey_number": "456/B",
+                "applicant_name": "QA Test User"
             }
         }
         
@@ -263,8 +263,8 @@ class BackendTester:
                 self.log_result(
                     "Create Order",
                     True,
-                    f"Successfully created order {data['id']}",
-                    {"status": data["status"], "surveyor": data["surveyor_name"]}
+                    f"Successfully created order {data['id']} for {data['land_details']['applicant_name']}",
+                    {"status": data["status"], "surveyor": data["surveyor_name"], "survey_number": data["land_details"]["survey_number"]}
                 )
             else:
                 self.log_result(
