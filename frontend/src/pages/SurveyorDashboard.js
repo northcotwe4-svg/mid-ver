@@ -101,6 +101,17 @@ const SurveyorDashboard = () => {
                 </div>
               </button>
 
+              <button
+                onClick={() => navigate('/surveyor/profile')}
+                className="relative group p-2 rounded-xl bg-white/5 border border-white/10 hover:border-yellow-500/50 transition-all duration-300"
+                title="My Profile"
+              >
+                <span className="text-xl">👤</span>
+                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none">
+                  My Profile
+                </div>
+              </button>
+
               <div className="text-right">
                 <p className="text-sm text-gray-400">Welcome back,</p>
                 <p className="text-lg font-semibold text-yellow-400">{user?.name}</p>
