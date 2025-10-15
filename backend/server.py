@@ -754,7 +754,7 @@ async def get_invoice_by_order(
             )
         
         # Check permissions
-        if current_user.role == "surveyor" and order["surveyor_id"] != current_user.id:
+        if current_user.get("role") == "surveyor" and order["surveyor_id"] != current_user.get("sub"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to view this invoice"
