@@ -73,8 +73,8 @@ class BackendTester:
                 "role": "surveyor"
             },
             {
-                "mobile": "8888888888", 
-                "name": "Test Operator QA",
+                "mobile": "6666666666", 
+                "name": "Test CAD Operator QA",
                 "role": "cad_operator"
             },
             {
