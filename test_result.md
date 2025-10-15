@@ -281,15 +281,18 @@ frontend:
 
   - task: "Admin Dashboard"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/AdminDashboard.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "View all orders, assign to CAD operators, approve/reject submitted drawings. Shows stats including pending assignments."
+      - working: true
+        agent: "testing"
+        comment: "✅ ADMIN DASHBOARD TESTING PASSED: Northcot logo displayed in header. Admin Dashboard subtitle visible. Welcome message shows admin name correctly. 5 stats cards displayed (Total Orders: 10, Pending Assignment: 5, In Progress: 0, Completed: 3, Revenue: ₹300). All Orders section showing 10 orders with proper status badges. Assignment functionality working - 'Assign to CAD Operator' buttons visible for pending orders (5 buttons). Assignment modal opens correctly with CAD operator dropdown (2 operators available). View Details buttons working (10 buttons total). Orders showing proper details including surveyor name, land details, and assignment status."
 
   - task: "CAD Operator Dashboard"
     implemented: true
