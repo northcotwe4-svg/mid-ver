@@ -360,14 +360,23 @@ const BarChart = ({ data }) => {
             <span className="text-white font-bold">{item.count}</span>
           </div>
           <div className="relative h-8 bg-white/10 rounded-xl overflow-hidden">
+            {/* Shimmer effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer"></div>
+            
+            {/* Animated bar */}
             <div
-              className={`absolute inset-y-0 left-0 bg-gradient-to-r ${item.color} rounded-xl transition-all duration-1000 group-hover:opacity-90`}
+              className={`absolute inset-y-0 left-0 bg-gradient-to-r ${item.color} rounded-xl transition-all duration-1000 ease-out group-hover:opacity-90 animate-bar-grow`}
               style={{ 
                 width: `${(item.count / maxValue) * 100}%`,
-                animationDelay: `${index * 100}ms`
+                animationDelay: `${index * 150}ms`,
+                animationFillMode: 'both'
               }}
             >
+              {/* Inner glow */}
               <div className="absolute inset-0 bg-white/20 group-hover:bg-white/30 transition-colors duration-300"></div>
+              
+              {/* Pulsing edge glow */}
+              <div className="absolute right-0 top-0 bottom-0 w-1 bg-white/50 animate-pulse-glow"></div>
             </div>
           </div>
         </div>
