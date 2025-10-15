@@ -224,6 +224,24 @@ const SurveyorReports = () => {
         .animate-glow-pulse {
           animation: glow-pulse 2s ease-in-out infinite;
         }
+        @keyframes pulse-ring {
+          0%, 100% {
+            r: 2;
+            opacity: 0.5;
+          }
+          50% {
+            r: 2.5;
+            opacity: 0.2;
+          }
+        }
+        @keyframes data-point-pulse {
+          0%, 100% {
+            filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.8));
+          }
+          50% {
+            filter: drop-shadow(0 0 4px rgba(251, 191, 36, 1)) drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+          }
+        }
       `}</style>
     </div>
   );
