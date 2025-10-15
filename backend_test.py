@@ -125,8 +125,9 @@ class BackendTester:
                 )
     
     def test_send_otp(self):
-        """Test B: Send OTP to each mobile number"""
+        """Test B: Send OTP to each mobile number - Including Review Requirements"""
         mobile_numbers = [
+            {"mobile": "8888888888", "role": "review_surveyor"},  # Review requirement
             {"mobile": "9999999999", "role": "surveyor"},
             {"mobile": "6666666666", "role": "cad_operator"},
             {"mobile": "7777777777", "role": "admin"}
