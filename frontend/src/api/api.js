@@ -85,4 +85,12 @@ export const dashboardAPI = {
   getStats: () => api.get('/dashboard/stats'),
 };
 
+// Payment API
+export const paymentAPI = {
+  createOrder: (data) => api.post('/payments/create-order', data),
+  verifyPayment: (data) => api.post('/payments/verify', data),
+  getInvoice: (invoiceId) => `${API_URL}/invoice/${invoiceId}`,
+  getInvoiceByOrder: (orderId) => api.get(`/invoices/order/${orderId}`),
+};
+
 export default api;
