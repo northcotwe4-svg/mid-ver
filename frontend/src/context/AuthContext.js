@@ -1,5 +1,8 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { authAPI } from '../api/api';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API_URL = `${BACKEND_URL}/api`;
 
 const AuthContext = createContext(null);
 
@@ -18,8 +21,10 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
-      authAPI
-        .getMe()
+      axios
+        .get(`${API_URL}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
         .then((res) => {
           setUser(res.data);
         })
@@ -32,15 +37,19 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  const login = async (email, password) => {
-    const response = await authAPI.login({ email, password });
-    localStorage.setItem('token', response.data.access_token);
-    setUser(response.data.user);
-    return response.data;
-  };
-
-  const register = async (data) => {
-    const response = await authAPI.register(data);
+  const login = async (mobile, otpOrAction) => {
+    // If action is 'send-otp', send OTP
+    if (otpOrAction === 'send-otp') {
+      const response = await axios.post(`${API_URL}/auth/send-otp`, { mobile });
+      return response.data;
+    }
+    
+    // Otherwise, verify OTP
+    const response = await axios.post(`${API_URL}/auth/verify-otp`, {
+      mobile,
+      otp: otpOrAction
+    });
+    
     localStorage.setItem('token', response.data.access_token);
     setUser(response.data.user);
     return response.data;
@@ -52,7 +61,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
