@@ -4,29 +4,24 @@ import { useAuth } from '../context/AuthContext';
 import { orderAPI, dashboardAPI } from '../api/api';
 
 const SurveyorDashboard = () => {
-  const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [orders, setOrders] = useState([]);
-  const [filteredOrders, setFilteredOrders] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [darkMode, setDarkMode] = useState(false);
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
 
-  useEffect(() => {
-    filterOrders();
-  }, [orders, searchTerm, statusFilter]);
-
   const loadData = async () => {
     try {
       const [ordersRes, statsRes] = await Promise.all([
         orderAPI.getOrders(),
-        dashboardAPI.getStats(),
+        dashboardAPI.getStats()
       ]);
       setOrders(ordersRes.data);
       setStats(statsRes.data);
@@ -34,339 +29,335 @@ const SurveyorDashboard = () => {
       console.error('Error loading data:', error);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
-  const filterOrders = () => {
-    let filtered = [...orders];
-
-    if (searchTerm) {
-      filtered = filtered.filter(order => 
-        order.land_details.village?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        order.land_details.survey_number?.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-    }
-
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(order => order.status === statusFilter);
-    }
-
-    setFilteredOrders(filtered);
+  // Pull-to-refresh simulation
+  const handleRefresh = () => {
+    setRefreshing(true);
+    loadData();
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const filteredOrders = orders.filter(order => {
+    const matchesSearch = order.land_details.village.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         order.land_details.survey_number.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || order.status === filterStatus;
+    return matchesSearch && matchesStatus;
+  });
+
+  const getStatusColor = (status) => {
+    const colors = {
+      pending: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50',
+      assigned: 'bg-blue-500/20 text-blue-400 border-blue-500/50',
+      in_progress: 'bg-purple-500/20 text-purple-400 border-purple-500/50',
+      submitted: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50',
+      approved: 'bg-green-500/20 text-green-400 border-green-500/50',
+      rejected: 'bg-red-500/20 text-red-400 border-red-500/50',
+      completed: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50'
+    };
+    return colors[status] || colors.pending;
   };
 
-  const statCards = [
-    { label: 'Total Orders', value: stats?.total_orders || 0, icon: '📊', color: 'from-yellow-400 to-yellow-600', bgGlow: 'bg-yellow-500/10', tooltip: 'Total orders you have created' },
-    { label: 'Pending', value: stats?.pending_orders || 0, icon: '⏳', color: 'from-amber-400 to-orange-500', bgGlow: 'bg-amber-500/10', tooltip: 'Orders waiting for assignment' },
-    { label: 'In Progress', value: stats?.in_progress_orders || 0, icon: '🔄', color: 'from-blue-400 to-blue-600', bgGlow: 'bg-blue-500/10', tooltip: 'Orders being worked on' },
-    { label: 'Completed', value: stats?.completed_orders || 0, icon: '✅', color: 'from-green-400 to-green-600', bgGlow: 'bg-green-500/10', tooltip: 'Successfully completed orders' },
-  ];
-
-  const bgClass = darkMode ? 'bg-gradient-to-br from-gray-950 via-slate-900 to-gray-950' : 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900';
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-yellow-400 border-t-transparent mb-4 mx-auto"></div>
+          <p className="text-gray-400">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`min-h-screen ${bgClass} transition-all duration-500`}>
-      {/* Premium Header */}
-      <header className="bg-gradient-to-r from-slate-900/95 via-blue-950/95 to-slate-900/95 backdrop-blur-xl border-b border-yellow-500/20 sticky top-0 z-50 shadow-lg shadow-yellow-500/10">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-4">
-              <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-xl blur-md group-hover:blur-lg transition-all duration-300"></div>
-                <div className="relative bg-gradient-to-br from-yellow-400 to-yellow-600 p-2 rounded-xl shadow-lg">
-                  <img src="/images/logo.jpg" alt="North-Cot" className="h-10 w-auto" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 pb-20 lg:pb-8">
+      {/* Header - Mobile optimized */}
+      <div className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-xl border-b border-white/10">
+        <div className="px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            {/* Logo and Title */}
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-lg blur-md opacity-75"></div>
+                <div className="relative bg-gradient-to-br from-yellow-400 to-yellow-600 p-1.5 sm:p-2 rounded-lg">
+                  <img src="/images/logo.jpg" alt="Northcot" className="h-8 w-auto sm:h-10" />
                 </div>
               </div>
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 bg-clip-text text-transparent">
-                  North-Cot
+                <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
+                  Northcot
                 </h1>
-                <p className="text-xs text-yellow-400/80 font-medium">Your Land Journey Partner</p>
+                <p className="text-[10px] sm:text-xs text-yellow-400/70">Your Land Journey Partner</p>
               </div>
             </div>
-            
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => setDarkMode(!darkMode)}
-                className="relative group p-2 rounded-xl bg-white/5 border border-white/10 hover:border-yellow-500/50 transition-all duration-300"
-                title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              >
-                <span className="text-xl">{darkMode ? '🌙' : '☀️'}</span>
-                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none">
-                  {darkMode ? 'Light Mode' : 'Dark Mode'}
-                </div>
-              </button>
 
-              <button
-                onClick={() => navigate('/surveyor/profile')}
-                className="relative group p-2 rounded-xl bg-white/5 border border-white/10 hover:border-yellow-500/50 transition-all duration-300"
-                title="My Profile"
-              >
-                <span className="text-xl">👤</span>
-                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none">
-                  My Profile
-                </div>
-              </button>
-
+            {/* User Menu - Desktop */}
+            <div className="hidden lg:flex items-center gap-4">
               <div className="text-right">
-                <p className="text-sm text-gray-400">Welcome back,</p>
-                <p className="text-lg font-semibold text-yellow-400">{user?.name}</p>
+                <p className="text-sm font-medium text-white">{user?.name}</p>
+                <p className="text-xs text-gray-400">Surveyor</p>
               </div>
               <button
-                onClick={handleLogout}
-                className="bg-gradient-to-r from-red-500 to-red-600 text-white px-5 py-2 rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-300 shadow-lg hover:shadow-red-500/50 transform hover:scale-105 font-medium"
+                onClick={logout}
+                className="px-4 py-2 bg-red-500/20 text-red-400 rounded-lg hover:bg-red-500/30 transition-all text-sm font-medium"
               >
                 Logout
               </button>
             </div>
-          </div>
-        </div>
-      </header>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Page Title */}
-        <div className="mb-8 animate-fade-in">
-          <div className="flex justify-between items-center">
-            <div>
-              <h2 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
-                Surveyor Dashboard
-              </h2>
-              <p className="text-gray-400">Create and track your survey orders</p>
-            </div>
+            {/* Mobile Menu Button */}
             <button
-              onClick={() => navigate('/surveyor/reports')}
-              className="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-6 py-3 rounded-xl hover:from-indigo-600 hover:to-indigo-700 transition-all duration-300 shadow-lg hover:shadow-indigo-500/50 transform hover:scale-105 font-medium flex items-center gap-2"
+              onClick={logout}
+              className="lg:hidden p-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-all"
             >
-              <span>📈</span>
-              <span>My Reports</span>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Stats Cards */}
-        {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            {statCards.map((card, index) => (
-              <div
-                key={index}
-                className={`relative group ${card.bgGlow} backdrop-blur-xl rounded-2xl p-6 border border-white/10 hover:border-yellow-500/50 transition-all duration-300 hover:scale-105 cursor-pointer animate-slide-up`}
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl"></div>
-                <div className="relative">
-                  <div className="text-4xl mb-3 transform group-hover:scale-110 transition-transform duration-300">{card.icon}</div>
-                  <p className="text-gray-400 text-sm mb-1">{card.label}</p>
-                  <p className={`text-3xl font-bold bg-gradient-to-r ${card.color} bg-clip-text text-transparent`}>
-                    {card.value}
-                  </p>
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/0 via-yellow-400/5 to-yellow-400/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl"></div>
-                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-3 py-2 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-xl border border-yellow-500/30">
-                  {card.tooltip}
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900"></div>
-                </div>
-              </div>
-            ))}
+      <div className="px-4 py-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        {/* Welcome Section - Mobile optimized */}
+        <div className="mb-6">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-1">
+            Welcome back, {user?.name?.split(' ')[0] || 'Surveyor'}! 👋
+          </h2>
+          <p className="text-sm sm:text-base text-gray-400">Track and manage your survey orders</p>
+        </div>
+
+        {/* Pull to Refresh Indicator */}
+        {refreshing && (
+          <div className="flex justify-center mb-4">
+            <div className="bg-yellow-500/20 px-4 py-2 rounded-full flex items-center gap-2">
+              <div className="animate-spin rounded-full h-4 w-4 border-2 border-yellow-400 border-t-transparent"></div>
+              <span className="text-yellow-400 text-sm">Refreshing...</span>
+            </div>
           </div>
         )}
 
-        {/* Create Order Button */}
-        <div className="mb-6 animate-slide-up" style={{ animationDelay: '400ms' }}>
+        {/* Stats Cards - Mobile responsive grid */}
+        {stats && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <StatCard
+              icon="📊"
+              label="Total"
+              value={stats.total_orders}
+              color="blue"
+            />
+            <StatCard
+              icon="⏳"
+              label="Pending"
+              value={stats.pending_orders}
+              color="yellow"
+            />
+            <StatCard
+              icon="⚙️"
+              label="In Progress"
+              value={stats.in_progress_orders}
+              color="purple"
+            />
+            <StatCard
+              icon="✅"
+              label="Completed"
+              value={stats.completed_orders}
+              color="green"
+            />
+          </div>
+        )}
+
+        {/* Quick Actions - Mobile optimized */}
+        <div className="mb-6">
           <button
             onClick={() => navigate('/surveyor/create-order')}
-            className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-slate-900 px-8 py-4 rounded-xl hover:from-yellow-500 hover:to-yellow-700 transition-all duration-300 font-bold text-lg shadow-lg hover:shadow-yellow-500/50 transform hover:scale-105 flex items-center gap-2"
+            className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 to-yellow-600 text-slate-900 px-6 py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg shadow-lg hover:shadow-yellow-500/50 transform active:scale-95 transition-all flex items-center justify-center gap-2"
           >
-            <span className="text-2xl">+</span>
+            <span className="text-xl">+</span>
             Create New Order
           </button>
         </div>
 
-        {/* Search and Filter */}
-        <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 mb-6 animate-slide-up" style={{ animationDelay: '500ms' }}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <span className="text-gray-400 text-xl">🔍</span>
-              </div>
+        {/* Search and Filter - Mobile responsive */}
+        <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 sm:p-6 border border-white/10 mb-6">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+            {/* Search */}
+            <div className="flex-1">
               <input
                 type="text"
                 placeholder="Search by village or survey number..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-white/5 border-2 border-white/10 rounded-xl text-white placeholder-gray-500 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/50 transition-all duration-300 focus:bg-white/10"
+                className="w-full h-12 px-4 bg-white/5 border border-yellow-500/30 text-white placeholder-gray-400 rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 transition-all text-sm sm:text-base"
               />
             </div>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <span className="text-gray-400 text-xl">🎯</span>
-              </div>
+
+            {/* Filter */}
+            <div className="w-full sm:w-auto">
               <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-white/5 border-2 border-white/10 rounded-xl text-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/50 transition-all duration-300 appearance-none cursor-pointer focus:bg-white/10"
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value)}
+                className="w-full h-12 px-4 bg-white/5 border border-yellow-500/30 text-white rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 transition-all text-sm sm:text-base"
               >
-                <option value="all" className="bg-slate-900">All Statuses</option>
+                <option value="all" className="bg-slate-900">All Status</option>
                 <option value="pending" className="bg-slate-900">Pending</option>
                 <option value="assigned" className="bg-slate-900">Assigned</option>
                 <option value="in_progress" className="bg-slate-900">In Progress</option>
                 <option value="submitted" className="bg-slate-900">Submitted</option>
                 <option value="approved" className="bg-slate-900">Approved</option>
-                <option value="rejected" className="bg-slate-900">Rejected</option>
+                <option value="completed" className="bg-slate-900">Completed</option>
               </select>
             </div>
+
+            {/* Refresh Button - Desktop */}
+            <button
+              onClick={handleRefresh}
+              className="hidden sm:flex items-center justify-center h-12 px-4 bg-white/5 border border-yellow-500/30 text-yellow-400 rounded-xl hover:bg-yellow-500/10 transition-all"
+            >
+              <svg className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
           </div>
-          {(searchTerm || statusFilter !== 'all') && (
-            <div className="mt-4 text-gray-400 text-sm">
-              Showing {filteredOrders.length} of {orders.length} orders
-            </div>
-          )}
         </div>
 
-        {/* Orders List */}
-        <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '600ms' }}>
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-1">My Orders</h3>
-              <p className="text-gray-400 text-sm">Track and manage your survey orders</p>
-            </div>
-          </div>
+        {/* Orders List - Mobile optimized cards */}
+        <div className="space-y-3 sm:space-y-4">
+          <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <span>📋</span> My Orders ({filteredOrders.length})
+          </h3>
 
-          {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-yellow-400 border-t-transparent"></div>
-              <p className="text-gray-400 mt-4">Loading orders...</p>
-            </div>
-          ) : filteredOrders.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">📋</div>
-              <p className="text-gray-400 mb-4">{searchTerm || statusFilter !== 'all' ? 'No orders match your filters' : 'No orders yet. Create your first order!'}</p>
-              {(searchTerm || statusFilter !== 'all') ? (
-                <button
-                  onClick={() => { setSearchTerm(''); setStatusFilter('all'); }}
-                  className="mt-4 text-yellow-400 hover:text-yellow-300 transition-colors underline"
-                >
-                  Clear filters
-                </button>
-              ) : (
-                <button
-                  onClick={() => navigate('/surveyor/create-order')}
-                  className="mt-4 bg-gradient-to-r from-yellow-400 to-yellow-600 text-slate-900 px-6 py-3 rounded-xl hover:from-yellow-500 hover:to-yellow-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-yellow-500/50 transform hover:scale-105"
-                >
-                  Create First Order
-                </button>
-              )}
+          {filteredOrders.length === 0 ? (
+            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-8 sm:p-12 text-center border border-white/10">
+              <div className="text-5xl sm:text-6xl mb-4">📭</div>
+              <p className="text-lg sm:text-xl text-gray-400">No orders found</p>
+              <button
+                onClick={() => navigate('/surveyor/create-order')}
+                className="mt-4 px-6 py-2 bg-yellow-500/20 text-yellow-400 rounded-lg hover:bg-yellow-500/30 transition-all"
+              >
+                Create your first order
+              </button>
             </div>
           ) : (
-            <div className="space-y-4">
-              {filteredOrders.map((order, index) => (
-                <div
-                  key={order.id}
-                  onClick={() => navigate(`/surveyor/order/${order.id}`)}
-                  className="bg-gradient-to-br from-white/5 to-white/0 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:border-yellow-500/50 transition-all duration-300 group hover:shadow-xl hover:shadow-yellow-500/10 cursor-pointer animate-slide-up"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  <div className="flex justify-between items-start mb-3">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h4 className="text-lg font-semibold text-white group-hover:text-yellow-400 transition-colors">
-                          {order.land_details.village}, {order.land_details.taluk}
-                        </h4>
-                        <StatusBadge status={order.status} />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 text-sm">
-                        <p className="text-gray-400">
-                          <span className="text-yellow-400 font-medium">Survey No:</span> {order.land_details.survey_number}
-                        </p>
-                        <p className="text-gray-400">
-                          <span className="text-yellow-400 font-medium">Created:</span> {new Date(order.created_at).toLocaleDateString()}
-                        </p>
-                        {order.assigned_operator_name && (
-                          <p className="text-gray-400">
-                            <span className="text-green-400 font-medium">Assigned to:</span> {order.assigned_operator_name}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex justify-end">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/surveyor/order/${order.id}`);
-                      }}
-                      className="bg-gradient-to-r from-gray-600 to-gray-700 text-white px-4 py-2 rounded-xl hover:from-gray-700 hover:to-gray-800 transition-all duration-300 text-sm font-medium shadow-lg transform hover:scale-105"
-                    >
-                      👁️ View Details
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            filteredOrders.map((order) => (
+              <OrderCard key={order.id} order={order} navigate={navigate} getStatusColor={getStatusColor} />
+            ))
           )}
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="bg-gradient-to-r from-slate-900/95 via-blue-950/95 to-slate-900/95 backdrop-blur-xl border-t border-yellow-500/20 mt-12 shadow-lg">
-        <div className="max-w-7xl mx-auto px-6 py-4 text-center">
-          <p className="text-gray-400 text-sm">
-            <span className="text-yellow-400 font-semibold">North-Cot</span> | Secure • Fast • Reliable
-          </p>
-        </div>
-      </footer>
-
-      <style jsx>{`
-        @keyframes fade-in {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        .animate-fade-in {
-          animation: fade-in 0.6s ease-out;
-        }
-        @keyframes slide-up {
-          from { 
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to { 
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-slide-up {
-          animation: slide-up 0.5s ease-out forwards;
-          opacity: 0;
-        }
-      `}</style>
+      {/* Bottom Navigation - Mobile Only */}
+      <BottomNav navigate={navigate} />
     </div>
   );
 };
 
-const StatusBadge = ({ status }) => {
-  const statusConfig = {
-    pending: { bg: 'bg-amber-500/20', border: 'border-amber-500', text: 'text-amber-400', icon: '⏳', tooltip: 'Waiting for assignment' },
-    assigned: { bg: 'bg-blue-500/20', border: 'border-blue-500', text: 'text-blue-400', icon: '📋', tooltip: 'Assigned to CAD operator' },
-    in_progress: { bg: 'bg-purple-500/20', border: 'border-purple-500', text: 'text-purple-400', icon: '🔄', tooltip: 'Work in progress' },
-    submitted: { bg: 'bg-indigo-500/20', border: 'border-indigo-500', text: 'text-indigo-400', icon: '📤', tooltip: 'Submitted for review' },
-    approved: { bg: 'bg-green-500/20', border: 'border-green-500', text: 'text-green-400', icon: '✅', tooltip: 'Approved and completed' },
-    rejected: { bg: 'bg-red-500/20', border: 'border-red-500', text: 'text-red-400', icon: '❌', tooltip: 'Rejected - needs revision' },
+// Stat Card Component
+const StatCard = ({ icon, label, value, color }) => {
+  const colorClasses = {
+    blue: 'from-blue-500/20 to-blue-600/20 border-blue-500/30',
+    yellow: 'from-yellow-500/20 to-yellow-600/20 border-yellow-500/30',
+    purple: 'from-purple-500/20 to-purple-600/20 border-purple-500/30',
+    green: 'from-green-500/20 to-green-600/20 border-green-500/30'
   };
 
-  const config = statusConfig[status] || statusConfig.pending;
+  return (
+    <div className={`bg-gradient-to-br ${colorClasses[color]} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 border-2`}>
+      <div className="text-2xl sm:text-3xl mb-1 sm:mb-2">{icon}</div>
+      <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-1">{value}</div>
+      <div className="text-xs sm:text-sm text-gray-400">{label}</div>
+    </div>
+  );
+};
+
+// Order Card Component - Mobile optimized
+const OrderCard = ({ order, navigate, getStatusColor }) => {
+  return (
+    <div
+      onClick={() => navigate(`/surveyor/order/${order.id}`)}
+      className="bg-white/5 backdrop-blur-xl rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-white/10 hover:border-yellow-500/50 transition-all cursor-pointer active:scale-98 transform"
+    >
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex-1 min-w-0">
+          <h4 className="text-base sm:text-lg font-bold text-white truncate mb-1">
+            {order.land_details.village}
+          </h4>
+          <p className="text-xs sm:text-sm text-gray-400">
+            {order.land_details.taluk}, {order.land_details.district}
+          </p>
+        </div>
+        <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(order.status)} whitespace-nowrap ml-2`}>
+          {order.status.toUpperCase()}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-3 text-xs sm:text-sm">
+        <div>
+          <span className="text-gray-400">Survey #:</span>
+          <span className="text-white font-medium ml-1">{order.land_details.survey_number}</span>
+        </div>
+        <div>
+          <span className="text-gray-400">Created:</span>
+          <span className="text-white font-medium ml-1">{new Date(order.created_at).toLocaleDateString()}</span>
+        </div>
+      </div>
+
+      {order.assigned_operator_name && (
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-blue-400 bg-blue-500/10 rounded-lg p-2">
+          <span>👨‍💼</span>
+          <span>Assigned to {order.assigned_operator_name}</span>
+        </div>
+      )}
+
+      {/* Payment CTA for approved orders */}
+      {order.status === 'approved' && order.payment_status === 'pending' && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/surveyor/payment/${order.id}`);
+          }}
+          className="w-full mt-3 bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2"
+        >
+          <span>💳</span>
+          <span>Pay Now - ₹{order.payment_amount}</span>
+        </button>
+      )}
+    </div>
+  );
+};
+
+// Bottom Navigation Component
+const BottomNav = ({ navigate }) => {
+  const currentPath = window.location.pathname;
+
+  const navItems = [
+    { icon: '🏠', label: 'Home', path: '/surveyor' },
+    { icon: '📋', label: 'Orders', path: '/surveyor' },
+    { icon: '➕', label: 'Create', path: '/surveyor/create-order' },
+    { icon: '📊', label: 'Reports', path: '/surveyor/reports' },
+    { icon: '👤', label: 'Profile', path: '/surveyor/profile' }
+  ];
 
   return (
-    <span className={`relative group inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border ${config.bg} ${config.border} ${config.text}`}>
-      <span>{config.icon}</span>
-      {status.replace('_', ' ').toUpperCase()}
-      <span className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-xl border border-yellow-500/30">
-        {config.tooltip}
-        <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900"></span>
-      </span>
-    </span>
+    <div className="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-xl border-t border-white/10 lg:hidden z-50">
+      <div className="flex items-center justify-around px-2 py-2">
+        {navItems.map((item) => (
+          <button
+            key={item.path}
+            onClick={() => navigate(item.path)}
+            className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-all ${
+              currentPath === item.path
+                ? 'bg-yellow-500/20 text-yellow-400'
+                : 'text-gray-400 hover:text-yellow-400'
+            }`}
+          >
+            <span className="text-xl">{item.icon}</span>
+            <span className="text-[10px] font-medium">{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 };
 
