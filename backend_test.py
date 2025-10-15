@@ -251,16 +251,14 @@ class BackendTester:
             self.log_result("Create Order", False, "No surveyor token available")
             return
         
-        # Review requirement: Specific land details
+        # Review requirement: Specific land details (matching LandDetails model)
         order_data = {
             "land_details": {
                 "district": "Bangalore Urban",
                 "taluk": "South",
                 "hobli": "JP Nagar", 
                 "village": "BTM Layout",
-                "survey_number": "456/B",
-                "subdivision": "A1",
-                "applicant_name": "Review Test User"
+                "survey_number": "456/B"
             }
         }
         
