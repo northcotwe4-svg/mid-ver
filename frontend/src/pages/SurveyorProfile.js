@@ -23,6 +23,9 @@ const SurveyorProfile = () => {
   });
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [profilePhoto, setProfilePhoto] = useState(null);
 
   useEffect(() => {
     loadData();
