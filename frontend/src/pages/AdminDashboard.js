@@ -120,31 +120,46 @@ const AdminDashboard = () => {
   const bgClass = darkMode ? 'bg-gradient-to-br from-gray-950 via-slate-900 to-gray-950' : 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900">
+    <div className={`min-h-screen ${bgClass} transition-all duration-500`}>
       {/* Premium Header */}
-      <header className="bg-gradient-to-r from-gray-900/95 via-blue-900/95 to-gray-900/95 backdrop-blur-xl border-b border-yellow-500/20 sticky top-0 z-50">
+      <header className="bg-gradient-to-r from-slate-900/95 via-blue-950/95 to-slate-900/95 backdrop-blur-xl border-b border-yellow-500/20 sticky top-0 z-50 shadow-lg shadow-yellow-500/10">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-4">
-              <div className="bg-gradient-to-br from-yellow-400 to-yellow-600 p-2 rounded-xl shadow-lg shadow-yellow-500/50">
-                <img src="/images/logo.jpg" alt="North-Cot" className="h-10 w-auto" />
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-xl blur-md group-hover:blur-lg transition-all duration-300"></div>
+                <div className="relative bg-gradient-to-br from-yellow-400 to-yellow-600 p-2 rounded-xl shadow-lg">
+                  <img src="/logo.jpg" alt="North-Cot" className="h-10 w-auto" />
+                </div>
               </div>
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 bg-clip-text text-transparent">
                   North-Cot
                 </h1>
-                <p className="text-xs text-yellow-400/80">Your Land Journey Partner</p>
+                <p className="text-xs text-yellow-400/80 font-medium">Your Land Journey Partner</p>
               </div>
             </div>
             
             <div className="flex items-center gap-4">
+              {/* Dark Mode Toggle */}
+              <button
+                onClick={() => setDarkMode(!darkMode)}
+                className="relative group p-2 rounded-xl bg-white/5 border border-white/10 hover:border-yellow-500/50 transition-all duration-300"
+                title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              >
+                <span className="text-xl">{darkMode ? '🌙' : '☀️'}</span>
+                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none">
+                  {darkMode ? 'Light Mode' : 'Dark Mode'}
+                </div>
+              </button>
+
               <div className="text-right">
-                <p className="text-sm text-gray-300">Welcome back,</p>
+                <p className="text-sm text-gray-400">Welcome back,</p>
                 <p className="text-lg font-semibold text-yellow-400">{user?.name}</p>
               </div>
               <button
                 onClick={handleLogout}
-                className="bg-gradient-to-r from-red-500 to-red-600 text-white px-5 py-2 rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-300 shadow-lg hover:shadow-red-500/50 transform hover:scale-105"
+                className="bg-gradient-to-r from-red-500 to-red-600 text-white px-5 py-2 rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-300 shadow-lg hover:shadow-red-500/50 transform hover:scale-105 font-medium"
               >
                 Logout
               </button>
