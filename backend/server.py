@@ -694,7 +694,7 @@ async def verify_payment(
 @api_router.get("/invoice/{invoice_id}")
 async def get_invoice(
     invoice_id: str,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Get invoice PDF"""
     try:
