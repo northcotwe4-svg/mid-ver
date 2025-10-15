@@ -490,6 +490,30 @@ const CreateOrder = () => {
         .animate-scale-up {
           animation: scale-up 0.3s ease-out;
         }
+        @keyframes glow-pulse {
+          0%, 100% {
+            opacity: 0;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+          }
+          50% {
+            opacity: 0.2;
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.6), 0 0 60px rgba(251, 191, 36, 0.4);
+          }
+        }
+        .animate-glow-pulse {
+          animation: glow-pulse 2s ease-in-out infinite;
+        }
+        @keyframes slow-spin {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        .animate-slow-spin {
+          animation: slow-spin 120s linear infinite;
+        }
       `}</style>
     </div>
   );
