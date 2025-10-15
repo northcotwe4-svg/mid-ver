@@ -338,6 +338,32 @@ frontend:
     implemented: true
     working: true
     file: "/app/frontend/src/pages/OrderDetails.js"
+
+
+  - task: "Payment Page with Live Razorpay Integration"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/PaymentPage.js, /app/frontend/src/api/api.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Updated PaymentPage.js with live Razorpay integration. Loads Razorpay SDK dynamically, creates payment order via backend, opens Razorpay checkout modal with proper branding (gold-navy theme), handles payment success/failure callbacks, verifies payment on backend, and automatically triggers invoice generation upon successful payment. Includes proper error handling and user feedback with modals."
+
+  - task: "Invoice Page and Download"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/InvoicePage.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "InvoicePage already exists for displaying and downloading invoices. Updated API client to include payment endpoints (createOrder, verifyPayment, getInvoice, getInvoiceByOrder). Added routes for /surveyor/payment/:orderId and /surveyor/invoice/:orderId in App.js."
+
     stuck_count: 0
     priority: "medium"
     needs_retesting: false
