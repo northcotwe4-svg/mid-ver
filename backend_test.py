@@ -921,8 +921,9 @@ class BackendTester:
             return
         
         try:
-            # Get order details to find file paths
-            headers = {"Authorization": f"Bearer {self.tokens['surveyor']}"}
+            # Get order details to find file paths - use the same token that created the order
+            token_key = "review_surveyor" if "review_surveyor" in self.tokens else "surveyor"
+            headers = {"Authorization": f"Bearer {self.tokens[token_key]}"}
             order_id = self.orders["main_order"]["id"]
             response = requests.get(f"{BACKEND_URL}/orders/{order_id}", headers=headers)
             
