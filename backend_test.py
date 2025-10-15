@@ -164,8 +164,9 @@ class BackendTester:
                 )
     
     def test_verify_otp_and_login(self):
-        """Test B: Verify OTP and get JWT token for each user"""
+        """Test B: Verify OTP and get JWT token for each user - Including Review Requirements"""
         mobile_roles = [
+            {"mobile": "8888888888", "role": "review_surveyor"},  # Review requirement
             {"mobile": "9999999999", "role": "surveyor"},
             {"mobile": "6666666666", "role": "cad_operator"},
             {"mobile": "7777777777", "role": "admin"}
