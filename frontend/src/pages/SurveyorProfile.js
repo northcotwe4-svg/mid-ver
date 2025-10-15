@@ -76,6 +76,45 @@ const SurveyorProfile = () => {
     setTimeout(() => setShowToast(false), 3000);
   };
 
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setUploadingPhoto(true);
+      
+      // Simulate upload delay
+      setTimeout(() => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setProfilePhoto(reader.result);
+          setUploadingPhoto(false);
+          setShowConfetti(true);
+          showSuccessToast('✨ Profile photo updated successfully!');
+          
+          // Hide confetti after animation
+          setTimeout(() => setShowConfetti(false), 3000);
+        };
+        reader.readAsDataURL(file);
+      }, 1500);
+    }
+  };
+
+  const calculateProfileCompletion = () => {
+    const fields = [
+      profileData.name,
+      profileData.email,
+      profileData.phone,
+      profileData.district,
+      profileData.taluk,
+      profileData.hobli,
+      profileData.village,
+      profilePhoto
+    ];
+    const filledFields = fields.filter(field => field && field.trim() !== '').length;
+    return Math.round((filledFields / fields.length) * 100);
+  };
+
+  const profileCompletion = calculateProfileCompletion();
+
   const handleLogout = () => {
     logout();
     navigate('/login');
