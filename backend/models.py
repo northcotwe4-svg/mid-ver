@@ -65,7 +65,6 @@ class LandDetails(BaseModel):
     hobli: str
     village: str
     survey_number: str
-    applicant_name: str
 
 
 class Order(BaseModel):
