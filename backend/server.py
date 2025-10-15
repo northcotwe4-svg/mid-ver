@@ -741,7 +741,7 @@ async def get_invoice(
 @api_router.get("/invoices/order/{order_id}")
 async def get_invoice_by_order(
     order_id: str,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Get invoice for a specific order"""
     try:
