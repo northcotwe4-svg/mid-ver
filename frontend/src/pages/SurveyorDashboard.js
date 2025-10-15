@@ -119,10 +119,21 @@ const SurveyorDashboard = () => {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Title */}
         <div className="mb-8 animate-fade-in">
-          <h2 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
-            Surveyor Dashboard
-          </h2>
-          <p className="text-gray-400">Create and track your survey orders</p>
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
+                Surveyor Dashboard
+              </h2>
+              <p className="text-gray-400">Create and track your survey orders</p>
+            </div>
+            <button
+              onClick={() => navigate('/surveyor/reports')}
+              className="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-6 py-3 rounded-xl hover:from-indigo-600 hover:to-indigo-700 transition-all duration-300 shadow-lg hover:shadow-indigo-500/50 transform hover:scale-105 font-medium flex items-center gap-2"
+            >
+              <span>📈</span>
+              <span>My Reports</span>
+            </button>
+          </div>
         </div>
 
         {/* Stats Cards */}
