@@ -36,6 +36,9 @@ const karnatakaData = {
   'Uttara Kannada': ['Karwar', 'Kumta', 'Honnavar', 'Sirsi', 'Siddapur', 'Bhatkal', 'Ankola', 'Yellapur', 'Mundgod', 'Joida', 'Haliyal'],
   'Vijayapura': ['Vijayapura', 'Basavana Bagewadi', 'Indi', 'Sindagi', 'Muddebihal', 'Tikota', 'Chadchan', 'Talikoti'],
   'Yadgir': ['Yadgir', 'Shorapur', 'Shahpur', 'Gurmitkal'],
+  'Vijayanagara': ['Hosapete', 'Hagaribommanahalli', 'Kottur', 'Hoovina Hadagali', 'Harapanahalli', 'Kudligi'],
+};
+
 const CreateOrder = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
