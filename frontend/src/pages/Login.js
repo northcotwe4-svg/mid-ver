@@ -57,8 +57,14 @@ const Login = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
       <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">Northcot CAD</h1>
-          <p className="text-gray-600 mt-2">On-Demand Survey Sketches</p>
+          <img 
+            src="/images/logo.jpg" 
+            alt="Northcot Logo" 
+            className="w-48 h-auto mx-auto mb-4"
+          />
+          <h1 className="text-2xl font-bold text-gray-800">North-Cot</h1>
+          <p className="text-sm text-gray-600 mt-1">Land Survey & Revenue Documentation</p>
+          <p className="text-xs text-gray-500 mt-1">On-Demand CAD Services</p>
         </div>
 
         {step === 1 ? (
