@@ -562,7 +562,7 @@ class BackendTester:
             )
     
     def test_reject_workflow(self):
-        """Test rejection workflow with a new order"""
+        """Admin Rejection Test: Create another order and test rejection flow"""
         if "surveyor" not in self.tokens or "admin" not in self.tokens:
             self.log_result("Reject Workflow", False, "Missing tokens for reject test")
             return
@@ -574,8 +574,8 @@ class BackendTester:
                 "taluk": "South",
                 "hobli": "Chamundi",
                 "village": "Srirangapatna", 
-                "survey_number": "456/B",
-                "applicant_name": "Jane Smith"
+                "survey_number": "789/C",
+                "applicant_name": "Rejection Test User"
             }
         }
         
@@ -584,8 +584,8 @@ class BackendTester:
             headers = {"Authorization": f"Bearer {self.tokens['surveyor']}"}
             response = requests.post(f"{BACKEND_URL}/orders", json=order_data, headers=headers)
             
-            if response.status_code != 200:
-                self.log_result("Reject Workflow", False, "Failed to create test order for rejection")
+            if response.status_code not in [200, 201]:
+                self.log_result("Create Reject Test Order", False, f"Failed to create test order for rejection: {response.text}")
                 return
             
             reject_order = response.json()
@@ -595,10 +595,30 @@ class BackendTester:
             operator_id = self.users["cad_operator"]["id"]
             assign_data = {"operator_id": operator_id}
             
-            requests.patch(
+            assign_response = requests.patch(
                 f"{BACKEND_URL}/orders/{reject_order['id']}/assign",
                 data=assign_data,
                 headers=admin_headers
+            )
+            
+            if assign_response.status_code != 200:
+                self.log_result("Assign Reject Test Order", False, f"Failed to assign order for rejection test: {assign_response.text}")
+                return
+            
+            # Upload drawings as operator (required before submission)
+            operator_headers = {"Authorization": f"Bearer {self.tokens['cad_operator']}"}
+            with open(self.cad_pdf_path.name, 'rb') as f:
+                files = {"file": ("reject_test_drawing.pdf", f, "application/pdf")}
+                upload_response = requests.post(
+                    f"{BACKEND_URL}/orders/{reject_order['id']}/upload-drawing",
+                    files=files,
+                    headers=operator_headers
+                )
+            
+            # Submit drawing
+            submit_response = requests.patch(
+                f"{BACKEND_URL}/orders/{reject_order['id']}/submit",
+                headers=operator_headers
             )
             
             # Reject the order
@@ -614,7 +634,8 @@ class BackendTester:
                 self.log_result(
                     "Reject Order",
                     True,
-                    f"Successfully rejected order, status: {rejected_order['status']}"
+                    f"Successfully rejected order {rejected_order['id']}, status: {rejected_order['status']}",
+                    {"rejection_reason": rejected_order.get("rejection_reason")}
                 )
             else:
                 self.log_result(
@@ -630,6 +651,146 @@ class BackendTester:
                 False,
                 f"Exception: {str(e)}"
             )
+    
+    def test_error_cases(self):
+        """Test C: Error Cases - Invalid scenarios"""
+        
+        # Test 1: Try logging in with unregistered number
+        try:
+            response = requests.post(f"{BACKEND_URL}/auth/send-otp", json={
+                "mobile": "1111111111"  # Unregistered number
+            })
+            
+            if response.status_code == 404:
+                self.log_result(
+                    "Unregistered Mobile Error",
+                    True,
+                    "Correctly rejected OTP request for unregistered mobile",
+                    {"status_code": response.status_code}
+                )
+            else:
+                self.log_result(
+                    "Unregistered Mobile Error",
+                    False,
+                    f"Should have rejected unregistered mobile but got: {response.text}",
+                    {"status_code": response.status_code}
+                )
+        except Exception as e:
+            self.log_result(
+                "Unregistered Mobile Error",
+                False,
+                f"Exception: {str(e)}"
+            )
+        
+        # Test 2: Try invalid OTP
+        try:
+            response = requests.post(f"{BACKEND_URL}/auth/verify-otp", json={
+                "mobile": "9999999999",
+                "otp": "000000"  # Invalid OTP
+            })
+            
+            if response.status_code == 401:
+                self.log_result(
+                    "Invalid OTP Error",
+                    True,
+                    "Correctly rejected invalid OTP",
+                    {"status_code": response.status_code}
+                )
+            else:
+                self.log_result(
+                    "Invalid OTP Error",
+                    False,
+                    f"Should have rejected invalid OTP but got: {response.text}",
+                    {"status_code": response.status_code}
+                )
+        except Exception as e:
+            self.log_result(
+                "Invalid OTP Error",
+                False,
+                f"Exception: {str(e)}"
+            )
+    
+    def test_edge_cases(self):
+        """Test Edge Cases - Permission violations"""
+        
+        # Test 1: Try accessing admin endpoints as surveyor
+        if "surveyor" in self.tokens:
+            try:
+                headers = {"Authorization": f"Bearer {self.tokens['surveyor']}"}
+                response = requests.get(f"{BACKEND_URL}/users/cad-operators", headers=headers)
+                
+                if response.status_code == 403:
+                    self.log_result(
+                        "Surveyor Access Admin Endpoint",
+                        True,
+                        "Correctly blocked surveyor from accessing admin endpoint",
+                        {"status_code": response.status_code}
+                    )
+                else:
+                    self.log_result(
+                        "Surveyor Access Admin Endpoint",
+                        False,
+                        f"Should have blocked surveyor access but got: {response.text}",
+                        {"status_code": response.status_code}
+                    )
+            except Exception as e:
+                self.log_result(
+                    "Surveyor Access Admin Endpoint",
+                    False,
+                    f"Exception: {str(e)}"
+                )
+        
+        # Test 2: Try uploading files to unassigned order
+        if "cad_operator" in self.tokens and "main_order" in self.orders:
+            try:
+                # Create a new order that's not assigned to this operator
+                order_data = {
+                    "land_details": {
+                        "district": "Test District",
+                        "taluk": "Test Taluk",
+                        "hobli": "Test Hobli",
+                        "village": "Test Village",
+                        "survey_number": "999/Z",
+                        "applicant_name": "Edge Case Test"
+                    }
+                }
+                
+                surveyor_headers = {"Authorization": f"Bearer {self.tokens['surveyor']}"}
+                create_response = requests.post(f"{BACKEND_URL}/orders", json=order_data, headers=surveyor_headers)
+                
+                if create_response.status_code in [200, 201]:
+                    unassigned_order = create_response.json()
+                    
+                    # Try to upload drawing to unassigned order
+                    operator_headers = {"Authorization": f"Bearer {self.tokens['cad_operator']}"}
+                    with open(self.cad_pdf_path.name, 'rb') as f:
+                        files = {"file": ("unauthorized_drawing.pdf", f, "application/pdf")}
+                        upload_response = requests.post(
+                            f"{BACKEND_URL}/orders/{unassigned_order['id']}/upload-drawing",
+                            files=files,
+                            headers=operator_headers
+                        )
+                    
+                    if upload_response.status_code == 403:
+                        self.log_result(
+                            "Upload to Unassigned Order",
+                            True,
+                            "Correctly blocked operator from uploading to unassigned order",
+                            {"status_code": upload_response.status_code}
+                        )
+                    else:
+                        self.log_result(
+                            "Upload to Unassigned Order",
+                            False,
+                            f"Should have blocked upload to unassigned order but got: {upload_response.text}",
+                            {"status_code": upload_response.status_code}
+                        )
+            except Exception as e:
+                self.log_result(
+                    "Upload to Unassigned Order",
+                    False,
+                    f"Exception: {str(e)}"
+                )
     
     def test_dashboard_stats(self):
         """Test dashboard stats for all roles"""
