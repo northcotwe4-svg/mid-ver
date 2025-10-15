@@ -296,15 +296,18 @@ frontend:
 
   - task: "CAD Operator Dashboard"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/OperatorDashboard.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "View assigned jobs, download reference documents, upload CAD drawings (PDF + DWG), submit for review."
+      - working: true
+        agent: "testing"
+        comment: "✅ CAD OPERATOR DASHBOARD TESTING PASSED: Northcot logo displayed in header. CAD Operator Dashboard subtitle visible. Welcome message shows operator name correctly. 4 stats cards displayed (Total Jobs: 2, Active Jobs: 0, Completed: 1, Earnings: ₹400). My Assigned Jobs section showing 2 assigned jobs with proper status badges (REJECTED, APPROVED). Job details showing land information, surveyor name, reference docs count, and payment info (₹400 on completion). Download References button available (1 button) for jobs with reference documents. Upload Drawing and Submit for Review functionality properly implemented based on job status."
 
   - task: "Order Details Page"
     implemented: true
