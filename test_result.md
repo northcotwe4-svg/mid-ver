@@ -326,15 +326,18 @@ frontend:
 
   - task: "Role-based Routing & Protected Routes"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/App.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "ProtectedRoute component ensures users can only access their role-specific pages. Auto-redirect to correct dashboard after login."
+      - working: true
+        agent: "testing"
+        comment: "✅ ROLE-BASED ROUTING TESTING PASSED: Protected routes working correctly - unauthorized access to /surveyor, /admin, /operator redirects to /login. Role-based redirects working after login (surveyor→/surveyor, admin→/admin, operator→/operator). Cross-role access prevention working - surveyor trying to access /admin or /operator gets redirected to /surveyor. Home page (/) correctly redirects to /login when not authenticated. Auto-redirect to correct dashboard based on user role functioning properly."
 
 metadata:
   created_by: "main_agent"
