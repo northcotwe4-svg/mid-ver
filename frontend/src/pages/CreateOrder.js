@@ -115,10 +115,24 @@ const CreateOrder = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-3xl mx-auto px-4">
+        <button
+          onClick={() => navigate('/surveyor')}
+          className="mb-4 text-blue-600 hover:text-blue-700 flex items-center gap-2"
+        >
+          ← Back to Dashboard
+        </button>
+
         <div className="bg-white rounded-lg shadow-lg p-8">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-900">Create New Order</h1>
-            <p className="text-gray-600">Fill in the land details and upload reference documents</p>
+          <div className="flex items-center gap-4 mb-6">
+            <img 
+              src="/images/logo.jpg" 
+              alt="Northcot Logo" 
+              className="h-16 w-auto"
+            />
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Create New Order</h1>
+              <p className="text-gray-600">Fill in the land details and upload reference documents</p>
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
