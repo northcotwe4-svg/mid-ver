@@ -387,12 +387,20 @@ const BarChart = ({ data }) => {
 
 // Line Chart Component
 const LineChart = ({ data, labels }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  
+  useEffect(() => {
+    setIsVisible(true);
+  }, []);
+
   const maxValue = Math.max(...data);
   const points = data.map((value, index) => {
     const x = (index / (data.length - 1)) * 100;
     const y = 100 - (value / maxValue) * 80;
     return `${x},${y}`;
   }).join(' ');
+
+  const pathLength = data.length * 20; // Approximate path length for animation
 
   return (
     <div className="relative h-64">
@@ -410,40 +418,7 @@ const LineChart = ({ data, labels }) => {
           />
         ))}
 
-        {/* Area Fill */}
-        <polygon
-          points={`0,100 ${points} 100,100`}
-          fill="url(#gradient)"
-          opacity="0.3"
-        />
-
-        {/* Line */}
-        <polyline
-          points={points}
-          fill="none"
-          stroke="url(#lineGradient)"
-          strokeWidth="0.5"
-          className="drop-shadow-lg"
-        />
-
-        {/* Data Points */}
-        {data.map((value, index) => {
-          const x = (index / (data.length - 1)) * 100;
-          const y = 100 - (value / maxValue) * 80;
-          return (
-            <circle
-              key={index}
-              cx={x}
-              cy={y}
-              r="1"
-              fill="#fbbf24"
-              className="hover:r-2 transition-all cursor-pointer"
-            >
-              <title>{`${labels[index]}: ₹${value.toLocaleString()}`}</title>
-            </circle>
-          );
-        })}
-
+        {/* Area Fill with animation */}
         <defs>
           <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.8" />
@@ -451,15 +426,110 @@ const LineChart = ({ data, labels }) => {
           </linearGradient>
           <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#fbbf24" />
-            <stop offset="100%" stopColor="#f59e0b" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#fbbf24" />
           </linearGradient>
+          
+          {/* Glow filter for data points */}
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="0.5" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
         </defs>
+
+        <polygon
+          points={`0,100 ${points} 100,100`}
+          fill="url(#gradient)"
+          opacity={isVisible ? "0.3" : "0"}
+          className="transition-opacity duration-1000"
+        />
+
+        {/* Animated Line with draw effect */}
+        <polyline
+          points={points}
+          fill="none"
+          stroke="url(#lineGradient)"
+          strokeWidth="0.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray={pathLength}
+          strokeDashoffset={isVisible ? 0 : pathLength}
+          className="transition-all duration-2000 ease-out drop-shadow-lg"
+          style={{ 
+            transitionProperty: 'stroke-dashoffset',
+            transitionDuration: '2s'
+          }}
+        />
+
+        {/* Data Points with glow */}
+        {data.map((value, index) => {
+          const x = (index / (data.length - 1)) * 100;
+          const y = 100 - (value / maxValue) * 80;
+          return (
+            <g key={index} className="group">
+              {/* Outer glow ring */}
+              <circle
+                cx={x}
+                cy={y}
+                r="2"
+                fill="none"
+                stroke="#fbbf24"
+                strokeWidth="0.3"
+                opacity={isVisible ? "0.6" : "0"}
+                className="transition-all duration-500 group-hover:r-3"
+                style={{ 
+                  animation: 'pulse-ring 2s ease-in-out infinite',
+                  animationDelay: `${index * 100}ms`,
+                  transitionDelay: `${index * 100}ms`
+                }}
+              />
+              
+              {/* Main data point */}
+              <circle
+                cx={x}
+                cy={y}
+                r="1"
+                fill="#fbbf24"
+                filter="url(#glow)"
+                className="cursor-pointer transition-all duration-300"
+                opacity={isVisible ? "1" : "0"}
+                style={{ 
+                  animation: 'data-point-glow 2s ease-in-out infinite',
+                  animationDelay: `${index * 100}ms`,
+                  transitionDelay: `${index * 100}ms`
+                }}
+              >
+                <title>{`${labels[index]}: ₹${value.toLocaleString()}`}</title>
+              </circle>
+              
+              {/* Hover effect circle */}
+              <circle
+                cx={x}
+                cy={y}
+                r="1.5"
+                fill="#fbbf24"
+                opacity="0"
+                className="group-hover:opacity-100 transition-opacity duration-200"
+                filter="url(#glow)"
+              />
+            </g>
+          );
+        })}
       </svg>
 
       {/* X-Axis Labels */}
       <div className="flex justify-between mt-2">
         {labels.map((label, index) => (
-          <span key={index} className="text-xs text-gray-400">{label}</span>
+          <span 
+            key={index} 
+            className="text-xs text-gray-400 animate-fade-in"
+            style={{ animationDelay: `${index * 100}ms` }}
+          >
+            {label}
+          </span>
         ))}
       </div>
     </div>
