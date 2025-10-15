@@ -251,15 +251,18 @@ frontend:
 
   - task: "Surveyor Dashboard"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/SurveyorDashboard.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Dashboard showing orders list, stats (total, pending, in progress, completed). Create new order button."
+      - working: true
+        agent: "testing"
+        comment: "✅ SURVEYOR DASHBOARD TESTING PASSED: Northcot logo displayed correctly in header. Welcome message shows user name properly. Dashboard subtitle 'Surveyor Dashboard' visible. Stats cards showing accurate data (Total: 6, Pending: 3, In Progress: 0, Completed: 2). Create New Order button functional. My Orders section displaying 6 orders with proper status badges (PENDING, REJECTED, APPROVED). Order details showing village, taluk, survey number, applicant name, and creation date. Orders clickable for navigation to details page."
 
   - task: "Create Order Flow"
     implemented: true
