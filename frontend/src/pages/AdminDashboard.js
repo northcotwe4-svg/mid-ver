@@ -7,15 +7,23 @@ const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
+  const [filteredOrders, setFilteredOrders] = useState([]);
   const [operators, setOperators] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [assignModal, setAssignModal] = useState(null);
   const [selectedOperator, setSelectedOperator] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    filterOrders();
+  }, [orders, searchTerm, statusFilter]);
 
   const loadData = async () => {
     try {
@@ -32,6 +40,26 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const filterOrders = () => {
+    let filtered = [...orders];
+
+    // Apply search filter
+    if (searchTerm) {
+      filtered = filtered.filter(order => 
+        order.land_details.village?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.land_details.survey_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        order.surveyor_name?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Apply status filter
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(order => order.status === statusFilter);
+    }
+
+    setFilteredOrders(filtered);
   };
 
   const handleAssign = async (orderId) => {
@@ -82,12 +110,14 @@ const AdminDashboard = () => {
   };
 
   const statCards = [
-    { label: 'Total Orders', value: stats?.total_orders || 0, icon: '📊', color: 'from-yellow-400 to-yellow-600', bgGlow: 'bg-yellow-500/10' },
-    { label: 'Pending Assignment', value: stats?.pending_assignments || 0, icon: '⏳', color: 'from-amber-400 to-orange-500', bgGlow: 'bg-amber-500/10' },
-    { label: 'In Progress', value: stats?.in_progress_orders || 0, icon: '🔄', color: 'from-blue-400 to-blue-600', bgGlow: 'bg-blue-500/10' },
-    { label: 'Completed', value: stats?.completed_orders || 0, icon: '✅', color: 'from-green-400 to-green-600', bgGlow: 'bg-green-500/10' },
-    { label: 'Revenue', value: `₹${stats?.total_revenue || 0}`, icon: '💰', color: 'from-purple-400 to-purple-600', bgGlow: 'bg-purple-500/10' },
+    { label: 'Total Orders', value: stats?.total_orders || 0, icon: '📊', color: 'from-yellow-400 to-yellow-600', bgGlow: 'bg-yellow-500/10', tooltip: 'Total number of orders in the system' },
+    { label: 'Pending Assignment', value: stats?.pending_assignments || 0, icon: '⏳', color: 'from-amber-400 to-orange-500', bgGlow: 'bg-amber-500/10', tooltip: 'Orders waiting to be assigned to CAD operators' },
+    { label: 'In Progress', value: stats?.in_progress_orders || 0, icon: '🔄', color: 'from-blue-400 to-blue-600', bgGlow: 'bg-blue-500/10', tooltip: 'Orders currently being worked on' },
+    { label: 'Completed', value: stats?.completed_orders || 0, icon: '✅', color: 'from-green-400 to-green-600', bgGlow: 'bg-green-500/10', tooltip: 'Successfully completed orders' },
+    { label: 'Revenue', value: `₹${stats?.total_revenue || 0}`, icon: '💰', color: 'from-purple-400 to-purple-600', bgGlow: 'bg-purple-500/10', tooltip: 'Total revenue generated' },
   ];
+
+  const bgClass = darkMode ? 'bg-gradient-to-br from-gray-950 via-slate-900 to-gray-950' : 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900">
