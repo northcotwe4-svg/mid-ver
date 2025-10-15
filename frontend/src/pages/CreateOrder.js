@@ -4,30 +4,40 @@ import { orderAPI, fileAPI } from '../api/api';
 
 // Karnataka Official Government Data - All 31 Districts with Complete Taluks
 // Source: Karnataka Government Land Records Portal & Wikipedia (2024)
+// Note: Hobli and Village are text input fields for flexibility
 const karnatakaData = {
-  'Bagalkot': {
-    'Bagalkot': {
-      'Bagalkot': ['Bagalkot City', 'Ilkal', 'Hireb'],
-    },
-    'Badami': {
-      'Badami': ['Badami Town', 'Kerur', 'Lokapur'],
-    },
-    'Hungund': {
-      'Hungund': ['Hungund Town'],
-    },
-    'Jamkhandi': {
-      'Jamkhandi': ['Jamkhandi Town', 'Bilagi'],
-    },
-    'Bilgi': {
-      'Bilgi': ['Bilgi Town'],
-    },
-    'Mudhol': {
-      'Mudhol': ['Mudhol Town'],
-    },
-    'Rabkavi Banhatti': {
-      'Rabkavi Banhatti': ['Rabkavi', 'Banhatti'],
-    },
-  },
+  'Bagalkot': ['Bagalkot', 'Badami', 'Hungund', 'Jamkhandi', 'Bilgi', 'Mudhol', 'Rabkavi Banhatti'],
+  'Ballari': ['Ballari', 'Kampli', 'Sandur', 'Siruguppa', 'Hadagali'],
+  'Belagavi': ['Belagavi', 'Bailhongal', 'Gokak', 'Chikkodi', 'Hukeri', 'Khanapur', 'Athani', 'Raybag', 'Ramdurg', 'Saundatti-Yellamma'],
+  'Bidar': ['Bidar', 'Humnabad', 'Bhalki', 'Basavakalyan', 'Chitapur'],
+  'Bengaluru Urban': ['Bangalore North', 'Bangalore South', 'Bangalore East', 'Dasarahalli', 'Anekal'],
+  'Bengaluru Rural': ['Nelamangala', 'Devanahalli', 'Hoskote', 'Doddaballapura'],
+  'Chamarajanagar': ['Chamarajanagar', 'Gundlupet', 'Kollegal', 'Yelandur'],
+  'Chikkaballapur': ['Chikkaballapur', 'Bagepalli', 'Gauribidanur', 'Gudibande', 'Chintamani', 'Sidlaghatta'],
+  'Chikkamagaluru': ['Chikkamagaluru', 'Kadur', 'Tarikere', 'Mudigere', 'Sringeri', 'Narasimharajapura', 'Ajjampura'],
+  'Chitradurga': ['Chitradurga', 'Hiriyur', 'Holalkere', 'Challakere', 'Hosadurga', 'Molakalmuru'],
+  'Dakshina Kannada': ['Mangaluru', 'Bantwal', 'Puttur', 'Sullia', 'Moodabidri', 'Belthangady', 'Kadaba'],
+  'Davanagere': ['Davanagere', 'Harihara', 'Channagiri', 'Honnali', 'Jagalur', 'Harapanahalli'],
+  'Dharwad': ['Dharwad', 'Hubballi', 'Kalghatgi', 'Kundgol', 'Navalgund'],
+  'Gadag': ['Gadag', 'Ron', 'Shirahatti', 'Nargund', 'Mundargi'],
+  'Hassan': ['Hassan', 'Sakleshpur', 'Alur', 'Belur', 'Arasikere', 'Holenarasipura', 'Channarayapatna', 'Arkalgud'],
+  'Haveri': ['Haveri', 'Savanur', 'Shiggaon', 'Byadgi', 'Hanagal', 'Ranebennur', 'Hirekerur'],
+  'Kalaburagi': ['Kalaburagi', 'Chittapur', 'Sedam', 'Afzalpur', 'Aland', 'Chincholi', 'Jewargi'],
+  'Kodagu': ['Madikeri', 'Somwarpet', 'Virajpet'],
+  'Kolar': ['Kolar', 'Mulbagal', 'Srinivaspur', 'Bangarpet', 'Malur'],
+  'Koppal': ['Koppal', 'Gangavati', 'Kushtagi', 'Yelburga'],
+  'Mandya': ['Mandya', 'Maddur', 'Malavalli', 'Srirangapatna', 'Pandavapura', 'Krishnarajpet', 'Nagamangala'],
+  'Mysuru': ['Mysuru', 'Nanjangud', 'T.Narasipura', 'Hunsur', 'Periyapatna', 'H.D. Kote'],
+  'Raichur': ['Raichur', 'Manvi', 'Devadurga', 'Sindhanur', 'Lingsugur'],
+  'Ramanagara': ['Ramanagara', 'Kanakapura', 'Channapatna', 'Magadi'],
+  'Shivamogga': ['Shivamogga', 'Sagara', 'Bhadravati', 'Tirthahalli', 'Shikaripura', 'Soraba', 'Hosanagara'],
+  'Tumakuru': ['Tumakuru', 'Kunigal', 'Madhugiri', 'Chiknayakanahalli', 'Sira', 'Gubbi', 'Tiptur', 'Turuvekere', 'Koratagere', 'Pavagada'],
+  'Udupi': ['Udupi', 'Kundapura', 'Karkala', 'Byndoor'],
+  'Uttara Kannada': ['Karwar', 'Kumta', 'Honnavar', 'Sirsi', 'Siddapur', 'Bhatkal', 'Ankola', 'Yellapur', 'Mundgod', 'Joida', 'Haliyal'],
+  'Vijayapura': ['Vijayapura', 'Basavana Bagewadi', 'Indi', 'Sindagi', 'Muddebihal', 'Tikota', 'Chadchan', 'Talikoti'],
+  'Yadgir': ['Yadgir', 'Shorapur', 'Shahpur', 'Gurmitkal'],
+  'Vijayanagara': ['Hosapete', 'Hagaribommanahalli', 'Kottur', 'Hoovina Hadagali', 'Harapanahalli', 'Kudligi'],
+};
   'Ballari': {
     'Ballari': {
       'Ballari': ['Ballari City', 'Kurugodu'],
