@@ -272,12 +272,20 @@ const AnimatedStatCard = ({ card, index }) => {
 
 // Simple Trend Chart
 const SimpleTrendChart = ({ data, labels }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  
+  useEffect(() => {
+    setIsVisible(true);
+  }, []);
+
   const maxValue = Math.max(...data);
   const points = data.map((value, index) => {
     const x = (index / (data.length - 1)) * 100;
     const y = 100 - (value / maxValue) * 70;
     return `${x},${y}`;
   }).join(' ');
+
+  const pathLength = data.length * 20;
 
   return (
     <div className="relative h-64">
@@ -295,14 +303,29 @@ const SimpleTrendChart = ({ data, labels }) => {
           />
         ))}
 
-        {/* Area */}
+        <defs>
+          <linearGradient id="trendGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+          </linearGradient>
+          <filter id="glow-surveyor">
+            <feGaussianBlur stdDeviation="0.5" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Area with animation */}
         <polygon
           points={`0,100 ${points} 100,100`}
           fill="url(#trendGradient)"
-          opacity="0.3"
+          opacity={isVisible ? "0.3" : "0"}
+          className="transition-opacity duration-1000"
         />
 
-        {/* Line */}
+        {/* Animated Line */}
         <polyline
           points={points}
           fill="none"
@@ -310,39 +333,81 @@ const SimpleTrendChart = ({ data, labels }) => {
           strokeWidth="0.5"
           strokeLinecap="round"
           strokeLinejoin="round"
+          strokeDasharray={pathLength}
+          strokeDashoffset={isVisible ? 0 : pathLength}
+          style={{ 
+            transitionProperty: 'stroke-dashoffset',
+            transitionDuration: '2s',
+            transitionTimingFunction: 'ease-out'
+          }}
         />
 
-        {/* Points */}
+        {/* Points with glow */}
         {data.map((value, index) => {
           const x = (index / (data.length - 1)) * 100;
           const y = 100 - (value / maxValue) * 70;
           return (
-            <g key={index}>
+            <g key={index} className="group">
+              {/* Outer glow ring */}
+              <circle
+                cx={x}
+                cy={y}
+                r="2"
+                fill="none"
+                stroke="#fbbf24"
+                strokeWidth="0.3"
+                opacity={isVisible ? "0.5" : "0"}
+                className="transition-all duration-500"
+                style={{ 
+                  animation: 'pulse-ring 2s ease-in-out infinite',
+                  animationDelay: `${index * 100}ms`,
+                  transitionDelay: `${index * 100}ms`
+                }}
+              />
+              
+              {/* Main point */}
               <circle
                 cx={x}
                 cy={y}
                 r="1.5"
                 fill="#fbbf24"
-                className="hover:r-3 transition-all cursor-pointer"
+                filter="url(#glow-surveyor)"
+                className="cursor-pointer transition-all duration-300"
+                opacity={isVisible ? "1" : "0"}
+                style={{ 
+                  animation: 'data-point-pulse 2s ease-in-out infinite',
+                  animationDelay: `${index * 100}ms`,
+                  transitionDelay: `${index * 100}ms`
+                }}
               >
                 <title>{`${labels[index]}: ${value} orders`}</title>
               </circle>
+              
+              {/* Hover glow */}
+              <circle
+                cx={x}
+                cy={y}
+                r="2"
+                fill="#fbbf24"
+                opacity="0"
+                className="group-hover:opacity-80 transition-opacity duration-200"
+                filter="url(#glow-surveyor)"
+              />
             </g>
           );
         })}
-
-        <defs>
-          <linearGradient id="trendGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
-          </linearGradient>
-        </defs>
       </svg>
 
       {/* Labels */}
       <div className="flex justify-between mt-2">
         {labels.map((label, index) => (
-          <span key={index} className="text-xs text-gray-400">{label}</span>
+          <span 
+            key={index} 
+            className="text-xs text-gray-400 animate-fade-in"
+            style={{ animationDelay: `${index * 80}ms` }}
+          >
+            {label}
+          </span>
         ))}
       </div>
     </div>
