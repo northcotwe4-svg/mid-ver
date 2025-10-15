@@ -161,7 +161,7 @@ class BackendTester:
         """Test B: Verify OTP and get JWT token for each user"""
         mobile_roles = [
             {"mobile": "9999999999", "role": "surveyor"},
-            {"mobile": "8888888888", "role": "cad_operator"},
+            {"mobile": "6666666666", "role": "cad_operator"},
             {"mobile": "7777777777", "role": "admin"}
         ]
         
