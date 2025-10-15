@@ -30,32 +30,38 @@ const OrderDetails = () => {
       const token = localStorage.getItem('token');
       const downloadUrl = fileAPI.downloadFile(filepath);
       
-      // Fetch file with authentication
+      // Create a temporary anchor with token in URL
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.setAttribute('download', filepath.split('/').pop());
+      
+      // Add token to request by using fetch first
       const response = await fetch(downloadUrl, {
+        method: 'GET',
         headers: {
-          'Authorization': `Bearer ${token}`
-        }
+          'Authorization': `Bearer ${token}`,
+        },
+        credentials: 'include',
       });
       
       if (!response.ok) {
-        throw new Error('Download failed');
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
       
-      // Get the blob
       const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
       
-      // Create download link
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filepath.split('/').pop();
+      link.href = blobUrl;
       document.body.appendChild(link);
       link.click();
+      
+      // Cleanup
       document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      window.URL.revokeObjectURL(blobUrl);
+      
     } catch (error) {
       console.error('Download error:', error);
-      alert('Failed to download file. Please try again.');
+      alert(`Failed to download file: ${error.message}`);
     }
   };
 
@@ -64,29 +70,35 @@ const OrderDetails = () => {
       const token = localStorage.getItem('token');
       const downloadUrl = fileAPI.downloadFile(filepath);
       
-      // Fetch file with authentication
+      // Fetch with authentication
       const response = await fetch(downloadUrl, {
+        method: 'GET',
         headers: {
-          'Authorization': `Bearer ${token}`
-        }
+          'Authorization': `Bearer ${token}`,
+        },
+        credentials: 'include',
       });
       
       if (!response.ok) {
-        throw new Error('Failed to load file');
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
       
-      // Get the blob
       const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
       
-      // Create object URL and open in new tab
-      const url = window.URL.createObjectURL(blob);
-      window.open(url, '_blank');
+      // Open in new window
+      const newWindow = window.open(blobUrl, '_blank');
       
-      // Clean up after a delay
-      setTimeout(() => window.URL.revokeObjectURL(url), 100);
+      // Clean up after window loads
+      if (newWindow) {
+        newWindow.onload = () => {
+          setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+        };
+      }
+      
     } catch (error) {
       console.error('View error:', error);
-      alert('Failed to view file. Please try again.');
+      alert(`Failed to view file: ${error.message}`);
     }
   };
 
