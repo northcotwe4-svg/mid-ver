@@ -171,32 +171,84 @@ const AdminDashboard = () => {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Title */}
         <div className="mb-8 animate-fade-in">
-          <h2 className="text-3xl font-bold text-white mb-2">Admin Dashboard</h2>
+          <h2 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
+            Admin Dashboard
+          </h2>
           <p className="text-gray-400">Manage orders, operators, and oversee platform operations</p>
         </div>
 
         {/* Stats Cards */}
         {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8 animate-slide-up">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
             {statCards.map((card, index) => (
               <div
                 key={index}
-                className={`relative group ${card.bgGlow} backdrop-blur-xl rounded-2xl p-6 border border-white/10 hover:border-yellow-500/50 transition-all duration-300 hover:scale-105 cursor-pointer`}
+                className={`relative group ${card.bgGlow} backdrop-blur-xl rounded-2xl p-6 border border-white/10 hover:border-yellow-500/50 transition-all duration-300 hover:scale-105 cursor-pointer animate-slide-up`}
                 style={{ animationDelay: `${index * 100}ms` }}
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl"></div>
                 <div className="relative">
-                  <div className="text-4xl mb-3">{card.icon}</div>
+                  <div className="text-4xl mb-3 transform group-hover:scale-110 transition-transform duration-300">{card.icon}</div>
                   <p className="text-gray-400 text-sm mb-1">{card.label}</p>
                   <p className={`text-3xl font-bold bg-gradient-to-r ${card.color} bg-clip-text text-transparent`}>
                     {card.value}
                   </p>
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/0 via-yellow-400/5 to-yellow-400/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl"></div>
+                
+                {/* Tooltip */}
+                <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-3 py-2 bg-slate-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none shadow-xl border border-yellow-500/30">
+                  {card.tooltip}
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900"></div>
+                </div>
               </div>
             ))}
           </div>
         )}
+
+        {/* Search and Filter Section */}
+        <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 mb-6 animate-slide-up" style={{ animationDelay: '500ms' }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <span className="text-gray-400 text-xl">🔍</span>
+              </div>
+              <input
+                type="text"
+                placeholder="Search by village, survey number, or surveyor..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 bg-white/5 border-2 border-white/10 rounded-xl text-white placeholder-gray-500 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/50 transition-all duration-300 focus:bg-white/10"
+              />
+            </div>
+            
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <span className="text-gray-400 text-xl">🎯</span>
+              </div>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full pl-12 pr-4 py-3 bg-white/5 border-2 border-white/10 rounded-xl text-white focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/50 transition-all duration-300 appearance-none cursor-pointer focus:bg-white/10"
+              >
+                <option value="all" className="bg-slate-900">All Statuses</option>
+                <option value="pending" className="bg-slate-900">Pending</option>
+                <option value="assigned" className="bg-slate-900">Assigned</option>
+                <option value="in_progress" className="bg-slate-900">In Progress</option>
+                <option value="submitted" className="bg-slate-900">Submitted</option>
+                <option value="approved" className="bg-slate-900">Approved</option>
+                <option value="rejected" className="bg-slate-900">Rejected</option>
+              </select>
+            </div>
+          </div>
+          
+          {/* Search Results Counter */}
+          {(searchTerm || statusFilter !== 'all') && (
+            <div className="mt-4 text-gray-400 text-sm">
+              Showing {filteredOrders.length} of {orders.length} orders
+            </div>
+          )}
+        </div>
 
         {/* Orders Section */}
         <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '500ms' }}>
