@@ -12,7 +12,7 @@ from pathlib import Path
 import time
 
 # Backend URL from frontend/.env
-BACKEND_URL = "https://stack-master-8.preview.emergentagent.com/api"
+BACKEND_URL = "https://survey-cad-portal.preview.emergentagent.com/api"
 
 class BackendTester:
     def __init__(self):

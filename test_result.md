@@ -417,7 +417,7 @@ agent_communication:
       - File download functionality for both reference docs and CAD drawings
       
       📊 FINAL TEST RESULTS: 34/34 tests passed (100% success rate)
-      🔗 Backend URL: https://stack-master-8.preview.emergentagent.com/api
+      🔗 Backend URL: https://survey-cad-portal.preview.emergentagent.com/api
       
       🔍 COMPREHENSIVE ERROR ANALYSIS: NO CRITICAL ISSUES FOUND
       - All authentication flows working correctly
