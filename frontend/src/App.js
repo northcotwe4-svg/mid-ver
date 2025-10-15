@@ -87,6 +87,14 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/surveyor/reports"
+            element={
+              <ProtectedRoute requiredRole="surveyor">
+                <SurveyorReports />
+              </ProtectedRoute>
+            }
+          />
 
           {/* Admin Routes */}
           <Route
@@ -102,6 +110,14 @@ function App() {
             element={
               <ProtectedRoute requiredRole="admin">
                 <OrderDetails />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/analytics"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AnalyticsDashboard />
               </ProtectedRoute>
             }
           />
