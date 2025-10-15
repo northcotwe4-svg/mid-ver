@@ -13,6 +13,8 @@ import CreateOrder from './pages/CreateOrder';
 import OrderDetails from './pages/OrderDetails';
 import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import SurveyorReports from './pages/SurveyorReports';
+import SurveyorProfile from './pages/SurveyorProfile';
+import OperatorProfile from './pages/OperatorProfile';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, requiredRole }) => {
