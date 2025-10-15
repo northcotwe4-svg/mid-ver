@@ -41,8 +41,13 @@ const Register = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 py-8">
       <div className="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">Create Account</h1>
-          <p className="text-gray-600 mt-2">Join Northcot CAD Platform</p>
+          <img 
+            src="/images/logo.jpg" 
+            alt="Northcot Logo" 
+            className="w-48 h-auto mx-auto mb-4"
+          />
+          <h1 className="text-2xl font-bold text-gray-800">Create Account</h1>
+          <p className="text-sm text-gray-600 mt-1">Join North-Cot Platform</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
