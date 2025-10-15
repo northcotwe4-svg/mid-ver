@@ -220,7 +220,7 @@ class BackendTester:
                         f"Auth /me {role}",
                         True,
                         f"Successfully retrieved user info for {data['name']}",
-                        {"role": data["role"], "email": data["email"]}
+                        {"role": data["role"], "mobile": data["mobile"]}
                     )
                 else:
                     self.log_result(
