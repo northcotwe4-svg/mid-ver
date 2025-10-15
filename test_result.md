@@ -211,6 +211,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ COMPREHENSIVE TESTING PASSED: Successfully tested dashboard stats API for all roles. Stats correctly reflect order counts (total: 2, pending: 0, completed: 1) and role-based filtering works properly. Revenue calculations accurate for completed orders."
+      - working: true
+        agent: "testing"
+        comment: "✅ PHASE 1 COMPREHENSIVE TESTING PASSED: Dashboard stats API fully validated for all roles - surveyor stats (5 total orders), CAD operator stats (2 assigned orders), admin stats (9 total orders with accurate pending/completed counts). Data consistency verified between order lists and dashboard statistics. Revenue calculations working correctly for completed orders. Role-based filtering properly implemented. 100% dashboard stats success rate."
 
   - task: "CAD Operators List (Admin view)"
     implemented: true
