@@ -233,6 +233,31 @@ backend:
         agent: "testing"
         comment: "✅ PHASE 1 COMPREHENSIVE TESTING PASSED: CAD operators list endpoint fully validated - admin successfully retrieved 1 CAD operator (Test CAD Operator QA) with complete user details including active_jobs count and ratings. Role-based access control enforced (surveyor blocked from accessing admin endpoint). Operator data properly formatted and accessible for assignment workflow. 100% CAD operators list success rate."
 
+
+  - task: "Razorpay Payment Integration (Create Order, Verify Payment)"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/server.py, /app/backend/payment_service.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented Razorpay payment integration with three endpoints: POST /api/payments/create-order (creates Razorpay order), POST /api/payments/verify (verifies payment signature and generates invoice), GET /api/invoice/:invoiceId (serves invoice PDF). Integrated razorpay Python SDK, implemented payment signature verification for security, and handles order status updates upon successful payment."
+
+  - task: "PDF Invoice Generation"
+    implemented: true
+    working: "NA"
+    file: "/app/backend/payment_service.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented server-side PDF invoice generation using ReportLab. Creates branded invoices with gold-navy theme matching application design. Invoice includes company branding, invoice details, customer information, land survey details, service breakdown with GST, and payment confirmation. PDFs stored in /app/backend/invoices/ directory and served via API endpoint."
+
 frontend:
   - task: "Authentication UI (Login & Register pages)"
     implemented: true
