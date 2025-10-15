@@ -119,43 +119,92 @@ class BackendTester:
                     f"Exception during registration: {str(e)}"
                 )
     
-    def test_user_login(self):
-        """Test user login for all roles"""
-        login_data = [
-            {"email": "surveyor@test.com", "password": "test123", "role": "surveyor"},
-            {"email": "operator@test.com", "password": "test123", "role": "cad_operator"},
-            {"email": "admin@test.com", "password": "test123", "role": "admin"}
+    def test_send_otp(self):
+        """Test B: Send OTP to each mobile number"""
+        mobile_numbers = [
+            {"mobile": "9999999999", "role": "surveyor"},
+            {"mobile": "8888888888", "role": "cad_operator"},
+            {"mobile": "7777777777", "role": "admin"}
         ]
         
-        for login in login_data:
+        for mobile_data in mobile_numbers:
             try:
-                response = requests.post(f"{BACKEND_URL}/auth/login", json={
-                    "email": login["email"],
-                    "password": login["password"]
+                response = requests.post(f"{BACKEND_URL}/auth/send-otp", json={
+                    "mobile": mobile_data["mobile"]
                 })
                 
                 if response.status_code == 200:
                     data = response.json()
-                    self.tokens[login["role"]] = data["access_token"]
-                    self.users[login["role"]] = data["user"]
+                    # Store OTP for verification step
+                    self.otps[mobile_data["mobile"]] = data["otp"]
                     self.log_result(
-                        f"Login {login['role']}",
+                        f"Send OTP {mobile_data['role']}",
                         True,
-                        f"Successfully logged in {data['user']['name']}",
-                        {"token_length": len(data["access_token"])}
+                        f"Successfully sent OTP to {mobile_data['mobile']}",
+                        {"otp": data["otp"], "expires_in": data["expires_in"]}
                     )
                 else:
                     self.log_result(
-                        f"Login {login['role']}",
+                        f"Send OTP {mobile_data['role']}",
                         False,
-                        f"Login failed: {response.text}",
-                        {"status_code": response.status_code}
+                        f"Failed to send OTP: {response.text}",
+                        {"status_code": response.status_code, "mobile": mobile_data["mobile"]}
                     )
             except Exception as e:
                 self.log_result(
-                    f"Login {login['role']}",
+                    f"Send OTP {mobile_data['role']}",
                     False,
-                    f"Exception during login: {str(e)}"
+                    f"Exception during OTP send: {str(e)}"
+                )
+    
+    def test_verify_otp_and_login(self):
+        """Test B: Verify OTP and get JWT token for each user"""
+        mobile_roles = [
+            {"mobile": "9999999999", "role": "surveyor"},
+            {"mobile": "8888888888", "role": "cad_operator"},
+            {"mobile": "7777777777", "role": "admin"}
+        ]
+        
+        for mobile_data in mobile_roles:
+            mobile = mobile_data["mobile"]
+            role = mobile_data["role"]
+            
+            if mobile not in self.otps:
+                self.log_result(
+                    f"Verify OTP {role}",
+                    False,
+                    f"No OTP available for {mobile}"
+                )
+                continue
+            
+            try:
+                response = requests.post(f"{BACKEND_URL}/auth/verify-otp", json={
+                    "mobile": mobile,
+                    "otp": self.otps[mobile]
+                })
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    self.tokens[role] = data["access_token"]
+                    self.users[role] = data["user"]
+                    self.log_result(
+                        f"Verify OTP {role}",
+                        True,
+                        f"Successfully verified OTP and logged in {data['user']['name']}",
+                        {"token_length": len(data["access_token"]), "user_id": data["user"]["id"]}
+                    )
+                else:
+                    self.log_result(
+                        f"Verify OTP {role}",
+                        False,
+                        f"OTP verification failed: {response.text}",
+                        {"status_code": response.status_code, "mobile": mobile}
+                    )
+            except Exception as e:
+                self.log_result(
+                    f"Verify OTP {role}",
+                    False,
+                    f"Exception during OTP verification: {str(e)}"
                 )
     
     def test_auth_me(self):
