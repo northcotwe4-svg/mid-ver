@@ -772,21 +772,16 @@ const CreateOrder = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Hobli *
                 </label>
-                <select
+                <input
+                  type="text"
                   name="hobli"
                   value={formData.hobli}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  placeholder="Enter Hobli name (e.g., Kasaba, Hebbal)"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                   disabled={!formData.taluk}
-                >
-                  <option value="">Select Hobli</option>
-                  {hoblis.map((hobli) => (
-                    <option key={hobli} value={hobli}>
-                      {hobli}
-                    </option>
-                  ))}
-                </select>
+                />
                 {!formData.taluk && (
                   <p className="text-xs text-gray-500 mt-1">Select taluk first</p>
                 )}
@@ -796,23 +791,18 @@ const CreateOrder = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Village *
                 </label>
-                <select
+                <input
+                  type="text"
                   name="village"
                   value={formData.village}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  placeholder="Enter Village name"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                   disabled={!formData.hobli}
-                >
-                  <option value="">Select Village</option>
-                  {villages.map((village) => (
-                    <option key={village} value={village}>
-                      {village}
-                    </option>
-                  ))}
-                </select>
+                />
                 {!formData.hobli && (
-                  <p className="text-xs text-gray-500 mt-1">Select hobli first</p>
+                  <p className="text-xs text-gray-500 mt-1">Enter hobli first</p>
                 )}
               </div>
 
