@@ -52,7 +52,7 @@ const CreateOrder = () => {
 
   // Get available options based on selections
   const districts = Object.keys(karnatakaData);
-  const taluks = formData.district ? Object.keys(karnatakaData[formData.district]) : [];
+  const taluks = formData.district ? karnatakaData[formData.district] : [];
 
   const handleChange = (e) => {
     const { name, value } = e.target;
