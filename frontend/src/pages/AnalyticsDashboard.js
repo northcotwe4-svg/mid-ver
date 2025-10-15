@@ -290,6 +290,63 @@ const AnalyticsDashboard = () => {
         .animate-glow-pulse {
           animation: glow-pulse 2s ease-in-out infinite;
         }
+        @keyframes shimmer {
+          0% {
+            transform: translateX(-100%);
+          }
+          100% {
+            transform: translateX(100%);
+          }
+        }
+        .animate-shimmer {
+          animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes bar-grow {
+          from {
+            width: 0;
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        .animate-bar-grow {
+          animation: bar-grow 1s ease-out;
+        }
+        @keyframes pulse-ring {
+          0%, 100% {
+            r: 2;
+            opacity: 0.6;
+          }
+          50% {
+            r: 2.5;
+            opacity: 0.3;
+          }
+        }
+        @keyframes data-point-glow {
+          0%, 100% {
+            filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.8));
+          }
+          50% {
+            filter: drop-shadow(0 0 4px rgba(251, 191, 36, 1)) drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
+          }
+        }
+        @keyframes pulse-glow {
+          0%, 100% {
+            opacity: 0.5;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+          }
+          50% {
+            opacity: 1;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 15px rgba(251, 191, 36, 0.6);
+          }
+        }
+        .animate-pulse-glow {
+          animation: pulse-glow 2s ease-in-out infinite;
+        }
+        .transition-all.duration-2000 {
+          transition-duration: 2s;
+        }
       `}</style>
     </div>
   );
