@@ -25,6 +25,16 @@ const OrderDetails = () => {
     }
   };
 
+  const handleDownload = (filepath) => {
+    const downloadUrl = fileAPI.downloadFile(filepath);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = filepath.split('/').pop();
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
