@@ -169,19 +169,34 @@ const OperatorProfile = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <div className="lg:col-span-2 bg-white/5 backdrop-blur-xl rounded-3xl border border-yellow-500/20 p-8 animate-slide-up shadow-2xl shadow-yellow-500/10">
             <div className="flex items-center gap-6">
-              <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full blur-lg group-hover:blur-xl transition-all duration-300"></div>
-                <div className="relative w-24 h-24 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-4xl font-bold text-white shadow-xl">
-                  {user?.name?.charAt(0).toUpperCase()}
-                </div>
-                <button className="absolute bottom-0 right-0 bg-blue-500 text-white rounded-full p-2 shadow-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-110">
-                  📷
-                </button>
+              <div className="relative">
+                <ProfilePhotoWithProgress
+                  initial={user?.name?.charAt(0).toUpperCase()}
+                  photo={profilePhoto}
+                  progress={profileCompletion}
+                  uploading={uploadingPhoto}
+                  onUpload={handlePhotoUpload}
+                  color="purple"
+                />
               </div>
               <div className="flex-1">
-                <h2 className="text-3xl font-bold text-white mb-1">{user?.name}</h2>
+                <div className="flex items-center gap-3 mb-1">
+                  <h2 className="text-3xl font-bold text-white">{user?.name}</h2>
+                  {profileCompletion === 100 && (
+                    <span className="text-2xl animate-bounce" title="Profile Complete!">✅</span>
+                  )}
+                </div>
                 <p className="text-purple-400 mb-2">💻 CAD Operator</p>
                 <p className="text-gray-400 text-sm">{profileData.specialization}</p>
+                <div className="mt-3 flex items-center gap-2">
+                  <div className="flex-1 bg-white/10 rounded-full h-2 overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-purple-400 to-purple-600 rounded-full transition-all duration-1000"
+                      style={{ width: `${profileCompletion}%` }}
+                    ></div>
+                  </div>
+                  <span className="text-purple-400 text-sm font-semibold">{profileCompletion}%</span>
+                </div>
               </div>
               <button
                 onClick={() => setEditMode(!editMode)}
