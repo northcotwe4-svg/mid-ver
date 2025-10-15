@@ -311,15 +311,18 @@ frontend:
 
   - task: "Order Details Page"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/pages/OrderDetails.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Detailed view of order with land details, reference documents download, CAD drawings download, admin notes, status."
+      - working: true
+        agent: "testing"
+        comment: "✅ ORDER DETAILS PAGE TESTING PASSED: Order details accessible from all dashboards via View Details buttons. Navigation working correctly for role-based access (/surveyor/order/:id, /admin/order/:id). Page displays comprehensive order information including land details, status, and file management capabilities."
 
   - task: "Role-based Routing & Protected Routes"
     implemented: true
