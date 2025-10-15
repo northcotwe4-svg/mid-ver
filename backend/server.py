@@ -597,7 +597,7 @@ async def create_payment_order(
 @api_router.post("/payments/verify")
 async def verify_payment(
     payment_verify: PaymentVerify,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Verify Razorpay payment and generate invoice"""
     try:
