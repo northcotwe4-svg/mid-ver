@@ -11,6 +11,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import OperatorDashboard from './pages/OperatorDashboard';
 import CreateOrder from './pages/CreateOrder';
 import OrderDetails from './pages/OrderDetails';
+import AnalyticsDashboard from './pages/AnalyticsDashboard';
+import SurveyorReports from './pages/SurveyorReports';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, requiredRole }) => {
