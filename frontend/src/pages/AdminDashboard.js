@@ -251,7 +251,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Orders Section */}
-        <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '500ms' }}>
+        <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 p-6 animate-slide-up" style={{ animationDelay: '600ms' }}>
           <div className="flex justify-between items-center mb-6">
             <div>
               <h3 className="text-2xl font-bold text-white mb-1">All Orders</h3>
@@ -264,37 +264,45 @@ const AdminDashboard = () => {
               <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-yellow-400 border-t-transparent"></div>
               <p className="text-gray-400 mt-4">Loading orders...</p>
             </div>
-          ) : orders.length === 0 ? (
+          ) : filteredOrders.length === 0 ? (
             <div className="text-center py-12">
               <div className="text-6xl mb-4">📋</div>
-              <p className="text-gray-400">No orders yet</p>
+              <p className="text-gray-400">{searchTerm || statusFilter !== 'all' ? 'No orders match your filters' : 'No orders yet'}</p>
+              {(searchTerm || statusFilter !== 'all') && (
+                <button
+                  onClick={() => { setSearchTerm(''); setStatusFilter('all'); }}
+                  className="mt-4 text-yellow-400 hover:text-yellow-300 transition-colors underline"
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-4">
-              {orders.map((order, index) => (
+              {filteredOrders.map((order, index) => (
                 <div
                   key={order.id}
-                  className="bg-gradient-to-br from-white/5 to-white/0 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:border-yellow-500/50 transition-all duration-300 group hover:shadow-xl hover:shadow-yellow-500/10"
+                  className="bg-gradient-to-br from-white/5 to-white/0 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:border-yellow-500/50 transition-all duration-300 group hover:shadow-xl hover:shadow-yellow-500/10 animate-slide-up"
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h4 className="text-lg font-semibold text-white">
+                        <h4 className="text-lg font-semibold text-white group-hover:text-yellow-400 transition-colors">
                           {order.land_details.village}, {order.land_details.taluk}
                         </h4>
                         <StatusBadge status={order.status} />
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <p className="text-gray-400">
-                          <span className="text-yellow-400">Survey No:</span> {order.land_details.survey_number}
+                          <span className="text-yellow-400 font-medium">Survey No:</span> {order.land_details.survey_number}
                         </p>
                         <p className="text-gray-400">
-                          <span className="text-yellow-400">Surveyor:</span> {order.surveyor_name}
+                          <span className="text-yellow-400 font-medium">Surveyor:</span> {order.surveyor_name}
                         </p>
                         {order.assigned_operator_name && (
                           <p className="text-gray-400">
-                            <span className="text-green-400">Assigned to:</span> {order.assigned_operator_name}
+                            <span className="text-green-400 font-medium">Assigned to:</span> {order.assigned_operator_name}
                           </p>
                         )}
                       </div>
