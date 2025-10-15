@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Comprehensive Backend Testing for Northcot CAD On-Demand Platform
-Tests all backend APIs according to the workflow described in test_result.md
+COMPREHENSIVE PHASE 1 ERROR CHECKING & AUTO-LOGIN TESTING
+Northcot CAD Platform Backend Testing with Mobile/OTP Authentication
 """
 
 import requests
@@ -20,6 +20,7 @@ class BackendTester:
         self.users = {}
         self.orders = {}
         self.test_results = []
+        self.otps = {}  # Store OTPs for each mobile number
         
     def log_result(self, test_name, success, message, details=None):
         """Log test results"""
@@ -64,28 +65,22 @@ class BackendTester:
                 pass
     
     def test_user_registration(self):
-        """Test user registration for all 3 roles"""
+        """Test A: Register 3 New Users with Mobile/OTP Authentication"""
         users_to_create = [
             {
-                "email": "surveyor@test.com",
-                "name": "John Surveyor",
-                "password": "test123",
-                "role": "surveyor",
-                "phone": "+91-9876543210"
+                "mobile": "9999999999",
+                "name": "Test Surveyor QA",
+                "role": "surveyor"
             },
             {
-                "email": "operator@test.com", 
-                "name": "Alice CAD Operator",
-                "password": "test123",
-                "role": "cad_operator",
-                "phone": "+91-9876543211"
+                "mobile": "8888888888", 
+                "name": "Test Operator QA",
+                "role": "cad_operator"
             },
             {
-                "email": "admin@test.com",
-                "name": "Bob Admin",
-                "password": "test123", 
-                "role": "admin",
-                "phone": "+91-9876543212"
+                "mobile": "7777777777",
+                "name": "Test Admin QA",
+                "role": "admin"
             }
         ]
         
@@ -95,43 +90,27 @@ class BackendTester:
                 
                 if response.status_code == 201 or response.status_code == 200:
                     data = response.json()
-                    self.tokens[user_data["role"]] = data["access_token"]
-                    self.users[user_data["role"]] = data["user"]
+                    self.users[user_data["role"]] = data
                     self.log_result(
                         f"Register {user_data['role']}",
                         True,
-                        f"Successfully registered {user_data['name']}",
-                        {"user_id": data["user"]["id"]}
+                        f"Successfully registered {user_data['name']} with mobile {user_data['mobile']}",
+                        {"user_id": data["id"], "mobile": data["mobile"]}
                     )
                 elif response.status_code == 400 and "already registered" in response.text:
-                    # User already exists, try to login instead
-                    login_response = requests.post(f"{BACKEND_URL}/auth/login", json={
-                        "email": user_data["email"],
-                        "password": user_data["password"]
-                    })
-                    if login_response.status_code == 200:
-                        data = login_response.json()
-                        self.tokens[user_data["role"]] = data["access_token"]
-                        self.users[user_data["role"]] = data["user"]
-                        self.log_result(
-                            f"Register {user_data['role']}",
-                            True,
-                            f"User exists, logged in {user_data['name']}",
-                            {"user_id": data["user"]["id"]}
-                        )
-                    else:
-                        self.log_result(
-                            f"Register {user_data['role']}",
-                            False,
-                            f"User exists but login failed: {login_response.text}",
-                            {"status_code": login_response.status_code}
-                        )
+                    # User already exists - this is fine for testing
+                    self.log_result(
+                        f"Register {user_data['role']}",
+                        True,
+                        f"User {user_data['name']} already exists with mobile {user_data['mobile']}",
+                        {"mobile": user_data["mobile"]}
+                    )
                 else:
                     self.log_result(
                         f"Register {user_data['role']}",
                         False,
                         f"Registration failed: {response.text}",
-                        {"status_code": response.status_code}
+                        {"status_code": response.status_code, "response": response.text}
                     )
             except Exception as e:
                 self.log_result(
