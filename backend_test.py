@@ -123,7 +123,7 @@ class BackendTester:
         """Test B: Send OTP to each mobile number"""
         mobile_numbers = [
             {"mobile": "9999999999", "role": "surveyor"},
-            {"mobile": "8888888888", "role": "cad_operator"},
+            {"mobile": "6666666666", "role": "cad_operator"},
             {"mobile": "7777777777", "role": "admin"}
         ]
         
