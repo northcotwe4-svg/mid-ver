@@ -291,12 +291,14 @@ class BackendTester:
     
     def test_upload_reference_document(self):
         """Test reference document upload by surveyor"""
-        if "main_order" not in self.orders or "surveyor" not in self.tokens:
+        # Use the same token that created the order
+        token_key = "review_surveyor" if "review_surveyor" in self.tokens else "surveyor"
+        if "main_order" not in self.orders or token_key not in self.tokens:
             self.log_result("Upload Reference Doc", False, "No order or surveyor token available")
             return
         
         try:
-            headers = {"Authorization": f"Bearer {self.tokens['surveyor']}"}
+            headers = {"Authorization": f"Bearer {self.tokens[token_key]}"}
             order_id = self.orders["main_order"]["id"]
             
             with open(self.ref_doc_path.name, 'rb') as f:
