@@ -321,6 +321,9 @@ const SurveyorProfile = () => {
         </div>
       )}
 
+      {/* Confetti Effect */}
+      {showConfetti && <ConfettiEffect />}
+
       {/* Footer */}
       <footer className="bg-gradient-to-r from-slate-900/95 via-blue-950/95 to-slate-900/95 backdrop-blur-xl border-t border-yellow-500/20 mt-12 shadow-lg">
         <div className="max-w-7xl mx-auto px-6 py-4 text-center">
