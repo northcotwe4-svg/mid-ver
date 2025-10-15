@@ -2,48 +2,313 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { orderAPI, fileAPI } from '../api/api';
 
-// Karnataka administrative data structure
+// Karnataka complete administrative data structure
 const karnatakaData = {
-  'Bangalore Urban': {
-    'Bangalore North': {
-      'Hebbal': ['Yelahanka', 'Kogilu', 'Vidyaranyapura', 'Jakkur'],
-      'Dasarahalli': ['Hesaraghatta', 'Peenya', 'Jalahalli'],
+  'Bagalkot': {
+    'Bagalkot': {
+      'Bagalkot': ['Bagalkot City', 'Kaladgi', 'Guledgudd'],
+      'Badami': ['Badami', 'Kerur', 'Lokapur'],
     },
-    'Bangalore South': {
-      'Anekal': ['Jigani', 'Sarjapur', 'Attibele'],
-      'Bangalore South': ['Bannerghatta', 'Gottigere', 'Hulimavu'],
+    'Jamkhandi': {
+      'Jamkhandi': ['Jamkhandi Town', 'Bilagi', 'Mudhol'],
     },
   },
-  'Bangalore Rural': {
+  'Ballari': {
+    'Ballari': {
+      'Ballari': ['Ballari City', 'Kampli', 'Siruguppa'],
+      'Sandur': ['Sandur Town', 'Donimalai'],
+    },
+    'Hospet': {
+      'Hospet': ['Hospet City', 'Hampi', 'Anegundi'],
+    },
+  },
+  'Belagavi': {
+    'Belagavi': {
+      'Belagavi City': ['Camp', 'Shahapur', 'Khanapur'],
+      'Bailhongal': ['Bailhongal', 'Saundatti'],
+    },
+    'Gokak': {
+      'Gokak': ['Gokak Falls', 'Mudalagi'],
+    },
+    'Chikkodi': {
+      'Chikkodi': ['Chikkodi Town', 'Nippani', 'Athani'],
+    },
+  },
+  'Bengaluru Rural': {
     'Devanahalli': {
       'Devanahalli': ['Devanahalli Town', 'Anugondanahalli', 'Bettahalsur'],
-      'Hoskote': ['Hoskote', 'Sulibele', 'Jadigenahalli'],
+      'Hoskote': ['Hoskote Town', 'Sulibele', 'Jadigenahalli'],
     },
     'Doddaballapura': {
       'Doddaballapura': ['Doddaballapura Town', 'Tubugere', 'Nandi'],
     },
+    'Nelamangala': {
+      'Nelamangala': ['Nelamangala Town', 'Hesaraghatta', 'Avathi'],
+    },
+  },
+  'Bengaluru Urban': {
+    'Bangalore North': {
+      'Hebbal': ['Yelahanka', 'Kogilu', 'Vidyaranyapura', 'Jakkur', 'Chikkajala'],
+      'Dasarahalli': ['Hesaraghatta', 'Peenya', 'Jalahalli', 'Mallasandra'],
+      'Byatarayanapura': ['Kogilu', 'Jala', 'Kannur'],
+    },
+    'Bangalore South': {
+      'Anekal': ['Jigani', 'Sarjapur', 'Attibele', 'Chandapura', 'Hebbagodi'],
+      'Bommanahalli': ['Electronic City', 'HSR Layout', 'BTM Layout'],
+      'Bangalore South': ['Bannerghatta', 'Gottigere', 'Hulimavu', 'JP Nagar'],
+    },
+    'Bangalore East': {
+      'KR Puram': ['Whitefield', 'Marathahalli', 'Varthur', 'Mahadevapura'],
+      'Bangalore East': ['CV Raman Nagar', 'Hoodi', 'Krishnarajapuram'],
+    },
+  },
+  'Bidar': {
+    'Bidar': {
+      'Bidar': ['Bidar City', 'Hulsoor', 'Basavakalyan'],
+      'Bhalki': ['Bhalki Town', 'Humnabad'],
+    },
+    'Aurad': {
+      'Aurad': ['Aurad Town', 'Chitgoppa'],
+    },
+  },
+  'Chamarajanagar': {
+    'Chamarajanagar': {
+      'Chamarajanagar': ['Chamarajanagar Town', 'Ramapura', 'Yelandur'],
+      'Gundlupet': ['Gundlupet Town', 'Begur', 'Hangala'],
+    },
+    'Kollegal': {
+      'Kollegal': ['Kollegal Town', 'Male Mahadeshwara', 'Hasanur'],
+    },
+  },
+  'Chikkaballapur': {
+    'Chikkaballapur': {
+      'Chikkaballapur': ['Chikkaballapur Town', 'Nandi', 'Peresandra'],
+      'Bagepalli': ['Bagepalli', 'Gudibande'],
+    },
+    'Gowribidanur': {
+      'Gowribidanur': ['Gowribidanur Town', 'Chintamani'],
+    },
+  },
+  'Chikkamagaluru': {
+    'Chikkamagaluru': {
+      'Chikkamagaluru': ['Chikkamagaluru Town', 'Aldur', 'Balur'],
+      'Kadur': ['Kadur Town', 'Birur'],
+    },
+    'Tarikere': {
+      'Tarikere': ['Tarikere Town', 'Koppa'],
+    },
+    'Mudigere': {
+      'Mudigere': ['Mudigere Town', 'Kalasa'],
+    },
+  },
+  'Chitradurga': {
+    'Chitradurga': {
+      'Chitradurga': ['Chitradurga City', 'Holalkere', 'Hosadurga'],
+      'Hiriyur': ['Hiriyur Town', 'Challakere'],
+    },
+    'Molakalmuru': {
+      'Molakalmuru': ['Molakalmuru Town'],
+    },
+  },
+  'Dakshina Kannada': {
+    'Mangaluru': {
+      'Mangaluru City': ['Kankanady', 'Surathkal', 'Ullal', 'Kavoor'],
+      'Bantwal': ['Bantwal Town', 'Vittal', 'Panemangalore'],
+    },
+    'Puttur': {
+      'Puttur': ['Puttur Town', 'Uppinangady', 'Sullia'],
+    },
+    'Belthangady': {
+      'Belthangady': ['Belthangady Town', 'Ujire', 'Venoor'],
+    },
+  },
+  'Davanagere': {
+    'Davanagere': {
+      'Davanagere': ['Davanagere City', 'MCC B Block', 'Shamanur'],
+      'Harihara': ['Harihara Town', 'Lokikere'],
+    },
+    'Channagiri': {
+      'Channagiri': ['Channagiri Town', 'Honnali'],
+    },
+    'Jagalur': {
+      'Jagalur': ['Jagalur Town', 'Nyamathi'],
+    },
+  },
+  'Dharwad': {
+    'Dharwad': {
+      'Dharwad': ['Dharwad Town', 'Amminbhavi', 'Navalur'],
+      'Hubli': ['Hubli City', 'Unkal', 'Vidyanagar', 'Rayapur'],
+    },
+    'Kalghatgi': {
+      'Kalghatgi': ['Kalghatgi Town', 'Alnavar'],
+    },
+    'Kundgol': {
+      'Kundgol': ['Kundgol Town', 'Navalgund'],
+    },
+  },
+  'Gadag': {
+    'Gadag': {
+      'Gadag': ['Gadag City', 'Betageri'],
+      'Mundargi': ['Mundargi Town', 'Nargund'],
+    },
+    'Ron': {
+      'Ron': ['Ron Town', 'Lakshmeshwar'],
+    },
+  },
+  'Hassan': {
+    'Hassan': {
+      'Hassan': ['Hassan City', 'Halebidu', 'Belur'],
+      'Holenarasipura': ['Holenarasipura', 'Arsikere'],
+    },
+    'Channarayapatna': {
+      'Channarayapatna': ['Channarayapatna Town', 'Arkalgud'],
+    },
+    'Sakleshpur': {
+      'Sakleshpur': ['Sakleshpur Town', 'Alur'],
+    },
+  },
+  'Haveri': {
+    'Haveri': {
+      'Haveri': ['Haveri Town', 'Byadgi'],
+      'Hanagal': ['Hanagal Town', 'Shiggaon'],
+    },
+    'Ranebennur': {
+      'Ranebennur': ['Ranebennur Town', 'Hirekerur'],
+    },
+    'Savanur': {
+      'Savanur': ['Savanur Town', 'Rattihalli'],
+    },
+  },
+  'Kalaburagi': {
+    'Kalaburagi': {
+      'Kalaburagi': ['Kalaburagi City', 'Aland', 'Afzalpur'],
+      'Chincholi': ['Chincholi Town', 'Sedam'],
+    },
+    'Chittapur': {
+      'Chittapur': ['Chittapur Town', 'Jewargi'],
+    },
+  },
+  'Kodagu': {
+    'Madikeri': {
+      'Madikeri': ['Madikeri Town', 'Virajpet', 'Somwarpet'],
+      'Napoklu': ['Napoklu', 'Ponnampet'],
+    },
+    'Virajpet': {
+      'Virajpet': ['Virajpet Town', 'Gonikoppal'],
+    },
+  },
+  'Kolar': {
+    'Kolar': {
+      'Kolar': ['Kolar City', 'Bethamangala'],
+      'Bangarpet': ['Bangarpet Town', 'KGF'],
+    },
+    'Malur': {
+      'Malur': ['Malur Town', 'Srinivaspur'],
+    },
+    'Mulbagal': {
+      'Mulbagal': ['Mulbagal Town', 'Chikkaballapur'],
+    },
+  },
+  'Koppal': {
+    'Koppal': {
+      'Koppal': ['Koppal City', 'Gangavathi'],
+      'Kushtagi': ['Kushtagi Town', 'Yelburga'],
+    },
+    'Gangavathi': {
+      'Gangavathi': ['Gangavathi Town', 'Karatagi'],
+    },
+  },
+  'Mandya': {
+    'Mandya': {
+      'Mandya': ['Mandya City', 'Maddur', 'Malavalli'],
+      'Srirangapatna': ['Srirangapatna', 'Pandavapura'],
+    },
+    'Krishnarajpet': {
+      'Krishnarajpet': ['Krishnarajpet Town', 'Nagamangala'],
+    },
   },
   'Mysuru': {
     'Mysuru': {
-      'Mysuru City': ['Chamundi Hill', 'Vijayanagar', 'Kuvempunagar'],
+      'Mysuru City': ['Chamundi Hill', 'Vijayanagar', 'Kuvempunagar', 'Hebbal'],
       'K.R. Nagar': ['K.R. Nagar Town', 'Sinduvalli', 'Hadinaru'],
     },
     'Nanjangud': {
       'Nanjangud': ['Nanjangud Town', 'Hullahalli', 'Vajamangala'],
     },
-  },
-  'Mangaluru': {
-    'Mangaluru': {
-      'Mangaluru City': ['Kankanady', 'Surathkal', 'Ullal'],
-      'Bantwal': ['Bantwal Town', 'Vittal', 'Panemangalore'],
+    'T.Narasipura': {
+      'T.Narasipura': ['T.Narasipura Town', 'Sargur'],
+    },
+    'Hunsur': {
+      'Hunsur': ['Hunsur Town', 'Periyapatna'],
     },
   },
-  'Hubballi-Dharwad': {
-    'Hubballi': {
-      'Hubballi City': ['Unkal', 'Vidyanagar', 'Rayapur'],
+  'Raichur': {
+    'Raichur': {
+      'Raichur': ['Raichur City', 'Manvi', 'Sindhanur'],
+      'Devadurga': ['Devadurga Town', 'Lingasugur'],
     },
-    'Dharwad': {
-      'Dharwad': ['Dharwad Town', 'Amminbhavi', 'Navalur'],
+    'Sindhanur': {
+      'Sindhanur': ['Sindhanur Town', 'Maski'],
+    },
+  },
+  'Ramanagara': {
+    'Ramanagara': {
+      'Ramanagara': ['Ramanagara Town', 'Channapatna', 'Kanakapura'],
+      'Magadi': ['Magadi Town', 'Harohalli'],
+    },
+  },
+  'Shivamogga': {
+    'Shivamogga': {
+      'Shivamogga': ['Shivamogga City', 'Bhadravati', 'Sagar'],
+      'Shikaripura': ['Shikaripura Town', 'Soraba'],
+    },
+    'Hosanagara': {
+      'Hosanagara': ['Hosanagara Town', 'Thirthahalli'],
+    },
+  },
+  'Tumakuru': {
+    'Tumakuru': {
+      'Tumakuru': ['Tumakuru City', 'Gubbi', 'Tiptur'],
+      'Turuvekere': ['Turuvekere Town', 'Kunigal'],
+    },
+    'Koratagere': {
+      'Koratagere': ['Koratagere Town', 'Madhugiri'],
+    },
+    'Pavagada': {
+      'Pavagada': ['Pavagada Town', 'Sira'],
+    },
+  },
+  'Udupi': {
+    'Udupi': {
+      'Udupi': ['Udupi City', 'Manipal', 'Karkala'],
+      'Kundapura': ['Kundapura Town', 'Brahmavara'],
+    },
+  },
+  'Uttara Kannada': {
+    'Karwar': {
+      'Karwar': ['Karwar City', 'Ankola', 'Kumta'],
+      'Honnavar': ['Honnavar Town', 'Bhatkal'],
+    },
+    'Sirsi': {
+      'Sirsi': ['Sirsi Town', 'Siddapur'],
+    },
+    'Yellapur': {
+      'Yellapur': ['Yellapur Town', 'Mundgod'],
+    },
+  },
+  'Vijayapura': {
+    'Vijayapura': {
+      'Vijayapura': ['Vijayapura City', 'Indi', 'Sindagi'],
+      'Basavana Bagewadi': ['Basavana Bagewadi', 'Muddebihal'],
+    },
+    'Chadchan': {
+      'Chadchan': ['Chadchan Town', 'Tikota'],
+    },
+  },
+  'Yadgir': {
+    'Yadgir': {
+      'Yadgir': ['Yadgir Town', 'Shahapur', 'Shorapur'],
+      'Surpur': ['Surpur Town', 'Hunasagi'],
     },
   },
 };
