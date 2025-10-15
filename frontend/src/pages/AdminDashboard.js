@@ -171,10 +171,21 @@ const AdminDashboard = () => {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Page Title */}
         <div className="mb-8 animate-fade-in">
-          <h2 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
-            Admin Dashboard
-          </h2>
-          <p className="text-gray-400">Manage orders, operators, and oversee platform operations</p>
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-4xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
+                Admin Dashboard
+              </h2>
+              <p className="text-gray-400">Manage orders, operators, and oversee platform operations</p>
+            </div>
+            <button
+              onClick={() => navigate('/admin/analytics')}
+              className="bg-gradient-to-r from-purple-500 to-purple-600 text-white px-6 py-3 rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-purple-500/50 transform hover:scale-105 font-medium flex items-center gap-2"
+            >
+              <span>📊</span>
+              <span>View Analytics</span>
+            </button>
+          </div>
         </div>
 
         {/* Stats Cards */}
