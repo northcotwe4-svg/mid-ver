@@ -393,17 +393,33 @@ const CreateOrder = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 bg-gradient-to-r from-yellow-400 to-yellow-600 text-slate-900 py-4 px-8 rounded-xl hover:from-yellow-500 hover:to-yellow-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-bold text-lg shadow-lg hover:shadow-yellow-500/50 transform hover:scale-105 flex items-center justify-center gap-2"
+                className="relative flex-1 bg-gradient-to-r from-yellow-400 to-yellow-600 text-slate-900 py-4 px-8 rounded-xl hover:from-yellow-500 hover:to-yellow-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 font-bold text-lg shadow-lg hover:shadow-yellow-500/50 transform hover:scale-105 flex items-center justify-center gap-2 overflow-hidden group"
               >
-                {loading ? (
+                {/* Glowing Background Animation */}
+                <div className="absolute inset-0 bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-300 opacity-0 group-hover:opacity-100 animate-glow-pulse"></div>
+                
+                {/* Shine Effect */}
+                <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
+                
+                <span className="relative z-10">
+                  {loading ? (
+                    <div className="flex items-center gap-2">
+                      <div className="animate-spin rounded-full h-5 w-5 border-2 border-slate-900 border-t-transparent"></div>
+                      <span>Creating Order...</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl animate-bounce">🚀</span>
+                      <span>Submit Order</span>
+                    </div>
+                  )}
+                </span>
+                
+                {/* Corner Glows */}
+                {!loading && (
                   <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-2 border-slate-900 border-t-transparent"></div>
-                    <span>Creating Order...</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="text-2xl">🚀</span>
-                    <span>Submit Order</span>
+                    <div className="absolute top-0 left-0 w-20 h-20 bg-yellow-300 rounded-full blur-xl opacity-50 animate-pulse"></div>
+                    <div className="absolute bottom-0 right-0 w-20 h-20 bg-yellow-300 rounded-full blur-xl opacity-50 animate-pulse" style={{ animationDelay: '0.5s' }}></div>
                   </>
                 )}
               </button>
