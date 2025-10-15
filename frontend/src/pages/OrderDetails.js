@@ -25,14 +25,69 @@ const OrderDetails = () => {
     }
   };
 
-  const handleDownload = (filepath) => {
-    const downloadUrl = fileAPI.downloadFile(filepath);
-    const link = document.createElement('a');
-    link.href = downloadUrl;
-    link.download = filepath.split('/').pop();
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownload = async (filepath) => {
+    try {
+      const token = localStorage.getItem('token');
+      const downloadUrl = fileAPI.downloadFile(filepath);
+      
+      // Fetch file with authentication
+      const response = await fetch(downloadUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Download failed');
+      }
+      
+      // Get the blob
+      const blob = await response.blob();
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filepath.split('/').pop();
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download error:', error);
+      alert('Failed to download file. Please try again.');
+    }
+  };
+
+  const handleView = async (filepath) => {
+    try {
+      const token = localStorage.getItem('token');
+      const downloadUrl = fileAPI.downloadFile(filepath);
+      
+      // Fetch file with authentication
+      const response = await fetch(downloadUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to load file');
+      }
+      
+      // Get the blob
+      const blob = await response.blob();
+      
+      // Create object URL and open in new tab
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      
+      // Clean up after a delay
+      setTimeout(() => window.URL.revokeObjectURL(url), 100);
+    } catch (error) {
+      console.error('View error:', error);
+      alert('Failed to view file. Please try again.');
+    }
   };
 
   if (loading) {
