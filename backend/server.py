@@ -530,6 +530,263 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     )
 
 
+# ==================== PAYMENT ROUTES ====================
+
+@api_router.post("/payments/create-order", response_model=PaymentOrderResponse)
+async def create_payment_order(
+    payment_data: PaymentOrderCreate,
+    current_user: User = Depends(get_current_user)
+):
+    """Create a Razorpay order for payment"""
+    try:
+        # Verify the order exists and belongs to the surveyor
+        order = await db.orders.find_one({"id": payment_data.order_id}, {"_id": 0})
+        if not order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Order not found"
+            )
+        
+        # Only surveyor who created the order can pay
+        if current_user.role != "surveyor" or order["surveyor_id"] != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to pay for this order"
+            )
+        
+        # Check if order is in approved status
+        if order["status"] != "approved":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Order must be approved before payment. Current status: {order['status']}"
+            )
+        
+        # Create Razorpay order
+        razorpay_order = create_razorpay_order(
+            amount=payment_data.amount,
+            currency=payment_data.currency,
+            receipt=f"order_{payment_data.order_id}"
+        )
+        
+        # Store razorpay order ID in our order
+        await db.orders.update_one(
+            {"id": payment_data.order_id},
+            {"$set": {
+                "razorpay_order_id": razorpay_order["id"],
+                "updated_at": datetime.utcnow().isoformat()
+            }}
+        )
+        
+        return PaymentOrderResponse(
+            razorpay_order_id=razorpay_order["id"],
+            amount=razorpay_order["amount"],
+            currency=razorpay_order["currency"],
+            order_id=payment_data.order_id
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error creating payment order: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error creating payment order: {str(e)}"
+        )
+
+
+@api_router.post("/payments/verify")
+async def verify_payment(
+    payment_verify: PaymentVerify,
+    current_user: User = Depends(get_current_user)
+):
+    """Verify Razorpay payment and generate invoice"""
+    try:
+        # Verify payment signature
+        is_valid = verify_payment_signature(
+            payment_verify.razorpay_order_id,
+            payment_verify.razorpay_payment_id,
+            payment_verify.razorpay_signature
+        )
+        
+        if not is_valid:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid payment signature"
+            )
+        
+        # Get order details
+        order = await db.orders.find_one({"id": payment_verify.order_id}, {"_id": 0})
+        if not order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Order not found"
+            )
+        
+        # Update order payment status
+        await db.orders.update_one(
+            {"id": payment_verify.order_id},
+            {"$set": {
+                "payment_status": "paid",
+                "status": "completed",
+                "razorpay_payment_id": payment_verify.razorpay_payment_id,
+                "completed_at": datetime.utcnow().isoformat(),
+                "updated_at": datetime.utcnow().isoformat()
+            }}
+        )
+        
+        # Get surveyor details
+        surveyor = await db.users.find_one({"id": order["surveyor_id"]}, {"_id": 0})
+        
+        # Generate invoice
+        invoice_number = generate_invoice_number()
+        invoice_filename = f"{invoice_number}.pdf"
+        
+        # Prepare invoice data
+        invoice_data = {
+            "invoice_number": invoice_number,
+            "invoice_date": datetime.now().strftime('%d-%b-%Y'),
+            "razorpay_payment_id": payment_verify.razorpay_payment_id,
+            "order_id": payment_verify.order_id,
+            "surveyor_name": order["surveyor_name"],
+            "surveyor_id": order["surveyor_id"],
+            "surveyor_mobile": surveyor.get("mobile", "N/A") if surveyor else "N/A",
+            "land_details": order["land_details"],
+            "payment_amount": order["payment_amount"]
+        }
+        
+        # Generate PDF
+        pdf_path = generate_invoice_pdf(invoice_data, invoice_filename)
+        
+        # Store invoice in database
+        invoice = Invoice(
+            order_id=payment_verify.order_id,
+            invoice_number=invoice_number,
+            surveyor_id=order["surveyor_id"],
+            surveyor_name=order["surveyor_name"],
+            payment_amount=order["payment_amount"],
+            razorpay_payment_id=payment_verify.razorpay_payment_id,
+            razorpay_order_id=payment_verify.razorpay_order_id,
+            pdf_path=pdf_path
+        )
+        
+        invoice_dict = invoice.model_dump()
+        invoice_dict["created_at"] = invoice_dict["created_at"].isoformat()
+        await db.invoices.insert_one(invoice_dict)
+        
+        return {
+            "status": "success",
+            "message": "Payment verified and invoice generated",
+            "invoice_id": invoice.id,
+            "invoice_number": invoice_number,
+            "order_id": payment_verify.order_id
+        }
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error verifying payment: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error verifying payment: {str(e)}"
+        )
+
+
+@api_router.get("/invoice/{invoice_id}")
+async def get_invoice(
+    invoice_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Get invoice PDF"""
+    try:
+        # Get invoice from database
+        invoice = await db.invoices.find_one({"id": invoice_id}, {"_id": 0})
+        if not invoice:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Invoice not found"
+            )
+        
+        # Check permissions - surveyor can only view their own invoices
+        if current_user.role == "surveyor" and invoice["surveyor_id"] != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to view this invoice"
+            )
+        
+        # Check if PDF exists
+        pdf_path = Path(invoice["pdf_path"])
+        if not pdf_path.exists():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Invoice PDF not found"
+            )
+        
+        # Return PDF file
+        return FileResponse(
+            path=str(pdf_path),
+            media_type="application/pdf",
+            filename=f"Invoice_{invoice['invoice_number']}.pdf"
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error retrieving invoice: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error retrieving invoice: {str(e)}"
+        )
+
+
+@api_router.get("/invoices/order/{order_id}")
+async def get_invoice_by_order(
+    order_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Get invoice for a specific order"""
+    try:
+        # Get order to check permissions
+        order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+        if not order:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Order not found"
+            )
+        
+        # Check permissions
+        if current_user.role == "surveyor" and order["surveyor_id"] != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to view this invoice"
+            )
+        
+        # Get invoice
+        invoice = await db.invoices.find_one({"order_id": order_id}, {"_id": 0})
+        if not invoice:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Invoice not found for this order"
+            )
+        
+        return {
+            "invoice_id": invoice["id"],
+            "invoice_number": invoice["invoice_number"],
+            "order_id": invoice["order_id"],
+            "payment_amount": invoice["payment_amount"],
+            "created_at": invoice["created_at"]
+        }
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error retrieving invoice by order: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error retrieving invoice by order: {str(e)}"
+        )
+
+
+
 # Include the router in the main app
 app.include_router(api_router)
 
