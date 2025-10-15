@@ -272,7 +272,7 @@ class BackendTester:
                 self.log_result(
                     "Create Order",
                     True,
-                    f"Successfully created order {data['id']} for {data['land_details']['applicant_name']}",
+                    f"Successfully created order {data['id']} in {data['land_details']['village']}",
                     {"status": data["status"], "surveyor": data["surveyor_name"], "survey_number": data["land_details"]["survey_number"]}
                 )
             else:
