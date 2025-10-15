@@ -65,8 +65,13 @@ class BackendTester:
                 pass
     
     def test_user_registration(self):
-        """Test A: Register 3 New Users with Mobile/OTP Authentication"""
+        """Test A: Register Users with Mobile/OTP Authentication - Including Review Requirements"""
         users_to_create = [
+            {
+                "mobile": "8888888888",  # Review requirement: Test with this specific mobile
+                "name": "Review Test Surveyor",
+                "role": "surveyor"
+            },
             {
                 "mobile": "9999999999",
                 "name": "Test Surveyor QA",
