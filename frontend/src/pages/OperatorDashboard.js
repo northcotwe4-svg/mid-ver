@@ -66,6 +66,40 @@ const OperatorDashboard = () => {
     }
   };
 
+  const handleDownloadReference = async (filepath) => {
+    try {
+      const token = localStorage.getItem('token');
+      const downloadUrl = fileAPI.downloadFile(filepath);
+      
+      // Fetch file with authentication
+      const response = await fetch(downloadUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('Download failed');
+      }
+      
+      // Get the blob
+      const blob = await response.blob();
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filepath.split('/').pop();
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download error:', error);
+      alert('Failed to download file. Please try again.');
+    }
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/login');
