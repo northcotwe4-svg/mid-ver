@@ -356,12 +356,18 @@ const PaymentPage = () => {
         <PaymentModal
           type="error"
           title="Payment Failed"
-          message="There was an issue processing your payment. Please try again."
+          message={errorMessage || "There was an issue processing your payment. Please try again."}
           icon="❌"
-          onClose={() => setShowError(false)}
+          onClose={() => {
+            setShowError(false);
+            setErrorMessage('');
+          }}
           actions={
             <button
-              onClick={() => setShowError(false)}
+              onClick={() => {
+                setShowError(false);
+                setErrorMessage('');
+              }}
               className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-300 font-semibold"
             >
               Try Again
