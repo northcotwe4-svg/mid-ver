@@ -707,7 +707,7 @@ async def get_invoice(
             )
         
         # Check permissions - surveyor can only view their own invoices
-        if current_user.role == "surveyor" and invoice["surveyor_id"] != current_user.id:
+        if current_user.get("role") == "surveyor" and invoice["surveyor_id"] != current_user.get("sub"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to view this invoice"
