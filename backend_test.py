@@ -1022,16 +1022,20 @@ class BackendTester:
             print("\nAdmin Rejection Test:")
             self.test_reject_workflow()
             
-            # 3. Dashboard Stats Testing
-            print("\n📋 3. DASHBOARD STATS TESTING")
+            # 3. Payment Endpoints Testing (Review Requirement)
+            print("\n📋 3. PAYMENT ENDPOINTS TESTING (REVIEW REQUIREMENT)")
+            self.test_payment_endpoints()
+            
+            # 4. Dashboard Stats Testing
+            print("\n📋 4. DASHBOARD STATS TESTING")
             self.test_dashboard_stats()
             
-            # 4. File Download Testing
-            print("\n📋 4. FILE DOWNLOAD TESTING")
+            # 5. File Download Testing
+            print("\n📋 5. FILE DOWNLOAD TESTING")
             self.test_file_download()
             
-            # 5. Edge Cases
-            print("\n📋 5. EDGE CASES TESTING")
+            # 6. Edge Cases
+            print("\n📋 6. EDGE CASES TESTING")
             self.test_edge_cases()
             
         finally:
