@@ -136,3 +136,45 @@ class DashboardStats(BaseModel):
     completed_orders: int
     total_revenue: float
     pending_assignments: int
+
+
+# ==================== PAYMENT MODELS ====================
+
+class PaymentOrderCreate(BaseModel):
+    order_id: str  # Our internal order ID
+    amount: int  # Amount in paise (INR)
+    currency: str = "INR"
+
+class PaymentOrderResponse(BaseModel):
+    razorpay_order_id: str
+    amount: int
+    currency: str
+    order_id: str  # Our internal order ID
+
+class PaymentVerify(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+    order_id: str  # Our internal order ID
+
+class Invoice(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    order_id: str
+    invoice_number: str
+    surveyor_id: str
+    surveyor_name: str
+    payment_amount: float
+    razorpay_payment_id: str
+    razorpay_order_id: str
+    pdf_path: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class InvoiceResponse(BaseModel):
+    id: str
+    order_id: str
+    invoice_number: str
+    pdf_url: str
+    created_at: datetime
+
