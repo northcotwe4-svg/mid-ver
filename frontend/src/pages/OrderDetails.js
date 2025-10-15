@@ -80,10 +80,6 @@ const OrderDetails = () => {
                 <p className="text-sm text-gray-600">Survey Number</p>
                 <p className="font-medium">{order.land_details.survey_number}</p>
               </div>
-              <div>
-                <p className="text-sm text-gray-600">Applicant Name</p>
-                <p className="font-medium">{order.land_details.applicant_name}</p>
-              </div>
             </div>
           </div>
 
