@@ -244,24 +244,28 @@ class BackendTester:
                 )
     
     def test_create_order(self):
-        """Surveyor Flow: Create order with land details"""
-        if "surveyor" not in self.tokens:
+        """Surveyor Flow: Create order with land details - Review Requirements"""
+        # Use review_surveyor token if available, otherwise fall back to surveyor
+        token_key = "review_surveyor" if "review_surveyor" in self.tokens else "surveyor"
+        if token_key not in self.tokens:
             self.log_result("Create Order", False, "No surveyor token available")
             return
         
+        # Review requirement: Specific land details
         order_data = {
             "land_details": {
                 "district": "Bangalore Urban",
-                "taluk": "Bangalore North",
-                "hobli": "Hebbal", 
-                "village": "Yelahanka",
+                "taluk": "South",
+                "hobli": "JP Nagar", 
+                "village": "BTM Layout",
                 "survey_number": "456/B",
-                "applicant_name": "QA Test User"
+                "subdivision": "A1",
+                "applicant_name": "Review Test User"
             }
         }
         
         try:
-            headers = {"Authorization": f"Bearer {self.tokens['surveyor']}"}
+            headers = {"Authorization": f"Bearer {self.tokens[token_key]}"}
             response = requests.post(f"{BACKEND_URL}/orders", json=order_data, headers=headers)
             
             if response.status_code == 200 or response.status_code == 201:
