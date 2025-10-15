@@ -533,6 +533,96 @@ agent_communication:
       - Create Order: Cascading dropdowns working (District→Taluk→Hobli→Village)
       - Karnataka administrative data properly structured
       - File upload for reference documents functional
+
+
+  - agent: "main"
+    message: |
+      🎯 PHASE 6: RAZORPAY PAYMENT INTEGRATION & INVOICE GENERATION COMPLETE
+      
+      Implemented live Razorpay payment gateway with automatic PDF invoice generation:
+      
+      ✅ BACKEND IMPLEMENTATION:
+      - Installed razorpay (v2.0.0) and reportlab (v4.4.4) dependencies
+      - Created payment_service.py module with:
+        • create_razorpay_order() - Creates Razorpay order with amount in paise
+        • verify_payment_signature() - Verifies payment using HMAC-SHA256
+        • generate_invoice_pdf() - Creates branded PDF invoices with ReportLab
+        • generate_invoice_number() - Generates unique invoice IDs
+      
+      - Added Payment API endpoints to server.py:
+        • POST /api/payments/create-order - Creates Razorpay order (requires order_id, amount, currency)
+        • POST /api/payments/verify - Verifies payment signature, updates order status, generates invoice
+        • GET /api/invoice/:invoiceId - Serves invoice PDF file
+        • GET /api/invoices/order/:orderId - Gets invoice details by order
+      
+      - Added Payment models to models.py:
+        • PaymentOrderCreate, PaymentOrderResponse, PaymentVerify, Invoice, InvoiceResponse
+      
+      - PDF Invoice features:
+        • Gold-navy branded theme matching application design
+        • Company header with Northcot branding
+        • Invoice number, date, payment ID, order ID
+        • Customer billing details (surveyor name, ID, mobile)
+        • Complete land survey details (district, taluk, hobli, village, survey number)
+        • Service breakdown table with GST (18%) calculation
+        • Payment confirmation status
+        • Stored in /app/backend/invoices/ directory
+      
+      ✅ FRONTEND IMPLEMENTATION:
+      - Updated PaymentPage.js with live Razorpay checkout:
+        • Dynamically loads Razorpay SDK script
+        • Creates payment order via backend API
+        • Opens Razorpay checkout modal with gold theme (#d4af37)
+        • Prefills user details (name, mobile)
+        • Handles payment success callback → verifies on backend → generates invoice
+        • Handles payment failure with proper error messages
+        • Auto-downloads invoice PDF upon successful payment
+        • Processing overlay during payment flow
+        • Success/Error modals with animations
+      
+      - Updated api.js with payment API methods:
+        • paymentAPI.createOrder(), verifyPayment(), getInvoice(), getInvoiceByOrder()
+      
+      - Added routes to App.js:
+        • /surveyor/payment/:orderId - Payment page
+        • /surveyor/invoice/:orderId - Invoice page
+      
+      ✅ CONFIGURATION:
+      - Added Razorpay keys to .env files (placeholders for user to replace):
+        • Backend: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
+        • Frontend: REACT_APP_RAZORPAY_KEY_ID
+      
+      - Created RAZORPAY_SETUP_GUIDE.md with:
+        • Step-by-step instructions to create Razorpay account
+        • How to get test keys (immediate, no verification)
+        • How to get production keys (requires business verification)
+        • Required documents for India (PAN, GST, bank details)
+        • Test payment methods (cards, UPI, wallets)
+        • Webhook configuration (optional)
+        • Troubleshooting guide
+        • Security best practices
+      
+      🔒 SECURITY FEATURES:
+      - Payment signature verification using HMAC-SHA256
+      - Key Secret stored only on backend (never exposed to frontend)
+      - Order ownership verification (surveyor can only pay for their own orders)
+      - Order status check (payment only for approved orders)
+      - Role-based access control for all payment endpoints
+      
+      📋 NEXT STEPS FOR USER:
+      1. Get Razorpay test keys from https://dashboard.razorpay.com/
+      2. Replace placeholder keys in /app/backend/.env and /app/frontend/.env
+      3. Restart services: sudo supervisorctl restart all
+      4. Test payment flow with test card: 4111 1111 1111 1111
+      5. Verify invoice generation and download
+      
+      **REQUESTING BACKEND TESTING:**
+      - Need Razorpay test keys from user to test payment endpoints
+      - Test payment order creation
+      - Test payment verification flow
+      - Test invoice PDF generation and download
+      - Verify order status updates after payment
+
       - Navigation and branding consistent
       
       ✅ ADMIN ROLE COMPLETE WORKFLOW - 100% Success:
