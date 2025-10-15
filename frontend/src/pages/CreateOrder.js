@@ -47,7 +47,6 @@ const CreateOrder = () => {
     hobli: '',
     village: '',
     survey_number: '',
-    applicant_name: '',
   });
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
