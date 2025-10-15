@@ -634,6 +634,66 @@ agent_communication:
       - Test payment verification flow
       - Test invoice PDF generation and download
       - Verify order status updates after payment
+  
+  - agent: "main"
+    message: |
+      🎯 MOBILE-FIRST RESPONSIVE DESIGN COMPLETE
+      
+      Implemented mobile-first responsive design for the top 4 pages:
+      
+      ✅ LOGIN PAGE (/login):
+      - Mobile-first Tailwind (base for 360-430px)
+      - Gold-navy theme with glassmorphism effects
+      - Responsive logo (80-100px)
+      - Full-width CTAs with 48-52px height
+      - Two-step OTP flow with mobile-optimized inputs
+      - Animated background and smooth transitions
+      - Tested on 360x800 and 414x896 viewports
+      
+      ✅ REGISTER PAGE (/register):
+      - Mobile-first responsive layout
+      - Single-column role selection cards
+      - Full-width form inputs (48-52px height)
+      - Clear visual hierarchy for mobile
+      - Touch-friendly role selection with icons
+      - Responsive typography and spacing
+      
+      ✅ SURVEYOR DASHBOARD (/surveyor):
+      - Sticky header with compact logo and branding
+      - 2x2 stats grid optimized for mobile
+      - Full-width "Create New Order" CTA button
+      - Pull-to-refresh functionality (button-based)
+      - Search and filter in responsive containers
+      - Order cards optimized for mobile tap targets
+      - Bottom navigation bar (5 items: Home, Orders, Create, Reports, Profile)
+      - Active state indicators on nav items
+      - Mobile-only (hidden on desktop with lg:hidden)
+      
+      ✅ CREATE ORDER PAGE (/surveyor/create-order):
+      - Two-step progressive form implementation
+      - Step 1: Land Details (District → Taluk → Hobli → Village cascading)
+      - Step 2: Document Upload with file previews
+      - Progress indicator with visual step completion
+      - Order summary card before submission
+      - Full-width form inputs and CTAs
+      - Upload progress bar for file uploads
+      - Mobile-optimized dropdowns and inputs
+      
+      📸 SCREENSHOTS CAPTURED:
+      - Login: 360x800 and 414x896 ✅
+      - Register: 360x800 and 414x896 ✅
+      - Dashboard: 360x800 and 414x896 ✅
+      - Create Order Step 1: 360x800 and 414x896 ✅
+      - Create Order Step 2: 360x800 and 414x896 ✅
+      
+      🔗 PREVIEW LINK: https://northcot-pay.preview.emergentagent.com
+      
+      **REQUESTING BACKEND TESTING:**
+      - Test login flow (OTP send/verify)
+      - Test order creation with file uploads
+      - Test order submission
+      - Test payment modal (if Razorpay keys are configured)
+      - Verify all API endpoints working correctly
 
       - Navigation and branding consistent
       
