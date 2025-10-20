@@ -535,7 +535,7 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
 @api_router.post("/payments/create-order", response_model=PaymentOrderResponse)
 async def create_payment_order(
     payment_data: PaymentOrderCreate,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Create a Razorpay order for payment"""
     try:
@@ -548,7 +548,7 @@ async def create_payment_order(
             )
         
         # Only surveyor who created the order can pay
-        if current_user.role != "surveyor" or order["surveyor_id"] != current_user.id:
+        if current_user.get("role") != "surveyor" or order["surveyor_id"] != current_user.get("sub"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to pay for this order"
@@ -562,10 +562,12 @@ async def create_payment_order(
             )
         
         # Create Razorpay order
+        # Shorten receipt to meet 40 character limit
+        short_order_id = payment_data.order_id[:30]  # Take first 30 chars of UUID
         razorpay_order = create_razorpay_order(
             amount=payment_data.amount,
             currency=payment_data.currency,
-            receipt=f"order_{payment_data.order_id}"
+            receipt=f"ord_{short_order_id}"
         )
         
         # Store razorpay order ID in our order
@@ -597,7 +599,7 @@ async def create_payment_order(
 @api_router.post("/payments/verify")
 async def verify_payment(
     payment_verify: PaymentVerify,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Verify Razorpay payment and generate invoice"""
     try:
@@ -694,7 +696,7 @@ async def verify_payment(
 @api_router.get("/invoice/{invoice_id}")
 async def get_invoice(
     invoice_id: str,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Get invoice PDF"""
     try:
@@ -707,7 +709,7 @@ async def get_invoice(
             )
         
         # Check permissions - surveyor can only view their own invoices
-        if current_user.role == "surveyor" and invoice["surveyor_id"] != current_user.id:
+        if current_user.get("role") == "surveyor" and invoice["surveyor_id"] != current_user.get("sub"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to view this invoice"
@@ -741,7 +743,7 @@ async def get_invoice(
 @api_router.get("/invoices/order/{order_id}")
 async def get_invoice_by_order(
     order_id: str,
-    current_user: User = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user)
 ):
     """Get invoice for a specific order"""
     try:
@@ -754,7 +756,7 @@ async def get_invoice_by_order(
             )
         
         # Check permissions
-        if current_user.role == "surveyor" and order["surveyor_id"] != current_user.id:
+        if current_user.get("role") == "surveyor" and order["surveyor_id"] != current_user.get("sub"):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to view this invoice"
